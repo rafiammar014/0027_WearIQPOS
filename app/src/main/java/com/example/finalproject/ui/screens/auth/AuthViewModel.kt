@@ -75,21 +75,11 @@ class AuthViewModel(
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 
-    fun logout() {
-        viewModelScope.launch {
-            repository.logout()
-            _uiState.value = AuthUiState()
-        }
-    }
-
     companion object {
         fun provideFactory(context: Context): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val apiService = ApiClient.getApiService(context)
-                val tokenManager = ApiClient.getTokenManager(context)
-                val repository = WearIqRepository(apiService, tokenManager)
-                return AuthViewModel(repository) as T
+                return AuthViewModel(ApiClient.getRepository(context)) as T
             }
         }
     }

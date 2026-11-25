@@ -41,7 +41,6 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -362,64 +361,6 @@ fun AuthScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
-
-                    // ---------- AKSES CEPAT DEMO ----------
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .alpha(if (isLoading) 0.5f else 1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        HorizontalDivider(
-                            modifier = Modifier.weight(1f),
-                            color = WarmCream.copy(alpha = 0.12f)
-                        )
-                        Text(
-                            text = "Atau coba cepat",
-                            fontSize = 12.sp,
-                            color = WarmCream.copy(alpha = 0.50f),
-                            fontWeight = FontWeight.Medium
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.weight(1f),
-                            color = WarmCream.copy(alpha = 0.12f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .alpha(if (isLoading) 0.5f else 1f),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        QuickDemoButton(
-                            title = "Demo Owner",
-                            icon = Icons.Rounded.AdminPanelSettings,
-                            enabled = !isLoading,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                loginEmail = "owner@weariq.com"
-                                loginPassword = "owner123"
-                                viewModel.clearError()
-                            }
-                        )
-                        QuickDemoButton(
-                            title = "Demo Kasir",
-                            icon = Icons.Rounded.PointOfSale,
-                            enabled = !isLoading,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                loginEmail = "kasir@weariq.com"
-                                loginPassword = "kasir123"
-                                viewModel.clearError()
-                            }
-                        )
-                    }
-
                 } else {
                     // ---------- TAB: DAFTAR BARU ----------
                     GlassOutlinedTextField(
@@ -738,45 +679,6 @@ private fun RoleSelectionCard(
                 fontSize = 11.sp,
                 color = WarmCream.copy(alpha = 0.50f),
                 lineHeight = 15.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickDemoButton(
-    title: String,
-    icon: ImageVector,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(WarmCream.copy(alpha = 0.05f))
-            .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(14.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = WarmCream.copy(alpha = if (enabled) 0.75f else 0.4f),
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = title,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = WarmCream.copy(alpha = if (enabled) 0.85f else 0.4f)
             )
         }
     }

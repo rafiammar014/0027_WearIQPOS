@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 
 // 1. Dark Navy (Kanvas & Latar Belakang Utama)
 val DarkNavyBackground = Color(0xFF0B132B)       // Deep Midnight Navy (#0B132B)
+val DarkNavySurface = Color(0xFF111B36)          // Surface bottom bar & modal sheet (#111B36)
 val DarkNavyContainerLow = Color(0xFF121C3A)     // Navy menengah untuk kontainer dasar (#121C3A)
 val DarkNavyContainerHigh = Color(0xFF1C2541)    // Elevated Navy (#1C2541)
 
