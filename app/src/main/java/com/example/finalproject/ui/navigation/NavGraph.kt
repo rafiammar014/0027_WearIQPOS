@@ -22,10 +22,15 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PointOfSale
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,16 +46,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.finalproject.data.remote.ApiClient
+import com.example.finalproject.ui.components.WearIqSnackbarHost
 import com.example.finalproject.ui.screens.ai_insight.AiInsightScreen
 import com.example.finalproject.ui.screens.auth.AuthScreen
 import com.example.finalproject.ui.screens.catalog.CatalogScreen
 import com.example.finalproject.ui.screens.dashboard.DashboardScreen
 import com.example.finalproject.ui.screens.pos.PosScreen
+import com.example.finalproject.ui.screens.report.SalesReportScreen
 import com.example.finalproject.ui.screens.restock.RestockScreen
+import com.example.finalproject.ui.screens.users.UserManagementScreen
 import com.example.finalproject.ui.theme.CrimsonRed
 import com.example.finalproject.ui.theme.DarkNavyBackground
 import com.example.finalproject.ui.theme.WarmCream
-import kotlinx.coroutines.launch
 
 /**
  * NavGraph WearIQ POS:
@@ -61,6 +68,7 @@ import kotlinx.coroutines.launch
  *    - Pos (Kasir)
  *    - Catalog (Katalog)
  *    - AiInsight (AI Insights)
+ * 4. Mendengarkan sessionExpiredEvent dari TokenManager untuk auto-logout ke AuthScreen.
  */
 @Composable
 fun WearIqNavGraph(
@@ -69,11 +77,29 @@ fun WearIqNavGraph(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val tokenManager = ApiClient.getTokenManager(context)
+    val userRole by tokenManager.userRoleFlow.collectAsState(initial = null)
+    val rootSnackbarHostState = remember { SnackbarHostState() }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    LaunchedEffect(tokenManager) {
+        tokenManager.sessionExpiredEvent.collect {
+            if (navController.currentDestination?.route != Screen.Auth.route) {
+                navController.navigate(Screen.Auth.route) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+            rootSnackbarHostState.showSnackbar("Sesi Anda telah berakhir, silakan masuk kembali.")
+        }
+    }
+
+    // Menyimpan transaksi yang sedang dilihat di layar Struk
+    var currentReceiptTransaction by remember {
+        mutableStateOf<com.example.finalproject.data.model.Transaction?>(null)
+    }
 
     // Tampilkan Floating Bottom Bar hanya pada 4 rute utama
     val isTopLevelRoute = currentRoute in listOf(
@@ -132,18 +158,33 @@ fun WearIqNavGraph(
                         }
                     },
                     onLogout = {
-                        coroutineScope.launch {
-                            tokenManager.clearSession()
-                            navController.navigate(Screen.Auth.route) {
-                                popUpTo(Screen.Dashboard.route) { inclusive = true }
-                            }
+                        navController.navigate(Screen.Auth.route) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToHistory = {
+                        navController.navigate(Screen.TransactionHistory.route)
+                    },
+                    onNavigateToUsers = { navController.navigate(Screen.UserManagement.route) },
+                    onNavigateToSalesReport = {
+                        if (userRole.equals("OWNER", ignoreCase = true)) {
+                            navController.navigate(Screen.SalesReport.route)
                         }
                     }
                 )
             }
 
             composable(Screen.Pos.route) {
-                PosScreen()
+                PosScreen(
+                    onNavigateToHistory = {
+                        navController.navigate(Screen.TransactionHistory.route)
+                    },
+                    onNavigateToReceipt = { transaction ->
+                        currentReceiptTransaction = transaction
+                        navController.navigate(Screen.Receipt.route)
+                    }
+                )
             }
 
             composable(Screen.Catalog.route) {
@@ -156,6 +197,78 @@ fun WearIqNavGraph(
 
             composable(Screen.AiInsight.route) {
                 AiInsightScreen()
+            }
+
+            composable(Screen.TransactionHistory.route) {
+                com.example.finalproject.ui.screens.transaction.TransactionHistoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onSelectTransaction = { transaction ->
+                        currentReceiptTransaction = transaction
+                        navController.navigate(Screen.Receipt.route)
+                    },
+                    onNavigateToSalesReport = {
+                        if (userRole.equals("OWNER", ignoreCase = true)) {
+                            navController.navigate(Screen.SalesReport.route)
+                        }
+                    }
+                )
+            }
+
+            composable(Screen.UserManagement.route) {
+                val isOwner = userRole.equals("OWNER", ignoreCase = true)
+                LaunchedEffect(userRole) {
+                    if (userRole != null && !isOwner) {
+                        navController.popBackStack()
+                    }
+                }
+                if (isOwner) {
+                    UserManagementScreen(onBack = { navController.popBackStack() })
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(DarkNavyBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (userRole == null) "Memeriksa hak akses..." else "Akses ditolak. Fitur khusus Owner.",
+                            color = WarmCream,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+
+            composable(Screen.SalesReport.route) {
+                val isOwner = userRole.equals("OWNER", ignoreCase = true)
+                LaunchedEffect(userRole) {
+                    if (userRole != null && !isOwner) {
+                        navController.popBackStack()
+                    }
+                }
+                if (isOwner) {
+                    SalesReportScreen(onBack = { navController.popBackStack() })
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(DarkNavyBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (userRole == null) "Memeriksa hak akses..." else "Akses ditolak. Fitur khusus Owner.",
+                            color = WarmCream,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+
+            composable(Screen.Receipt.route) {
+                com.example.finalproject.ui.screens.receipt.ReceiptScreen(
+                    transaction = currentReceiptTransaction ?: com.example.finalproject.data.model.Transaction(),
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
 
@@ -194,6 +307,14 @@ fun WearIqNavGraph(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             )
         }
+
+        // Host Snackbar global untuk notifikasi sesi berakhir (auto-logout dari TokenAuthenticator)
+        WearIqSnackbarHost(
+            hostState = rootSnackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+        )
     }
 }
 
