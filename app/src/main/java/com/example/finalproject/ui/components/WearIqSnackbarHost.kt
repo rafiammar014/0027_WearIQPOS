@@ -20,21 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TwilightSurface
 
-/**
- * Custom Glass/Pill SnackbarHost untuk WearIQ POS:
- * 1. Diposisikan melayang rapi di atas Floating Glass Bottom Navigation Bar (padding bawah 96.dp).
- * 2. Background DarkNavySurface (#162242) dengan sudut 16.dp.
- * 3. Border tipis sesuai status: Emerald untuk sukses, Rose/Red untuk error.
- * 4. Teks Cream (#F5EFE6) dan ikon status rounded.
- */
 @Composable
 fun WearIqSnackbarHost(
     hostState: SnackbarHostState,
@@ -44,26 +37,26 @@ fun WearIqSnackbarHost(
         hostState = hostState,
         modifier = modifier
             .padding(horizontal = 20.dp)
-            .padding(bottom = 96.dp)
+            .padding(bottom = 92.dp)
     ) { data ->
         val message = data.visuals.message
         val isError = message.contains("gagal", ignoreCase = true) ||
-                message.contains("error", ignoreCase = true) ||
-                message.contains("tidak", ignoreCase = true) ||
-                message.contains("kurang", ignoreCase = true) ||
-                message.contains("batal", ignoreCase = true)
+            message.contains("error", ignoreCase = true) ||
+            message.contains("tidak", ignoreCase = true) ||
+            message.contains("kurang", ignoreCase = true) ||
+            message.contains("batal", ignoreCase = true)
 
-        val borderColor = if (isError) ErrorBrightRed.copy(alpha = 0.65f) else SuccessEmerald.copy(alpha = 0.65f)
+        val accentColor = if (isError) CoralRose else SageMint
         val icon = if (isError) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle
-        val iconColor = if (isError) ErrorBrightRed else SuccessEmerald
+        val shape = RoundedCornerShape(18.dp)
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFF162242))
-                .border(1.dp, borderColor, RoundedCornerShape(16.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .clip(shape)
+                .background(TwilightSurface.copy(alpha = 0.96f))
+                .border(1.dp, accentColor.copy(alpha = 0.65f), shape)
+                .padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -72,14 +65,14 @@ fun WearIqSnackbarHost(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = iconColor,
+                    tint = accentColor,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
                     text = message,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = WarmCream,
+                    color = TextPrimary,
                     lineHeight = 18.sp
                 )
             }
