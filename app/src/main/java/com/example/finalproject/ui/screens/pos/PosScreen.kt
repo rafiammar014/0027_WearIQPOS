@@ -1,13 +1,21 @@
 package com.example.finalproject.ui.screens.pos
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -33,19 +42,11 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Checkroom
-import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -61,6 +62,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -74,14 +77,32 @@ import coil.compose.AsyncImage
 import com.example.finalproject.data.model.ProductVariant
 import com.example.finalproject.data.model.Transaction
 import com.example.finalproject.ui.components.AmbientBackground
+import com.example.finalproject.ui.components.AnimatedSearchBar
+import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ScenicVariant
+import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.UixiqbalFilterChip
+import com.example.finalproject.ui.components.UixiqbalScenicHeader
+import com.example.finalproject.ui.components.WearIqSnackbarHost
+import com.example.finalproject.ui.components.bounceClick
+import com.example.finalproject.ui.components.bouncePress
 import com.example.finalproject.ui.screens.pos.components.CartCheckoutBottomSheet
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
-import com.example.finalproject.ui.theme.WarningAmber
+import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassCard
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 import java.io.File
 import java.text.DecimalFormat
 
@@ -99,21 +120,18 @@ fun PosScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val cartSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // Snapshot nilai terakhir untuk mencegah Sticky Bar menampilkan "0 Pakaian • Rp 0" saat exit animation
-    var lastValidItemCount by remember { androidx.compose.runtime.mutableIntStateOf(1) }
-    var lastValidTotalAmount by remember { androidx.compose.runtime.mutableDoubleStateOf(0.0) }
+    var lastValidItemCount by remember { mutableIntStateOf(1) }
+    var lastValidTotalAmount by remember { mutableDoubleStateOf(0.0) }
 
     if (uiState.totalItemsCount > 0) {
         lastValidItemCount = uiState.totalItemsCount
         lastValidTotalAmount = uiState.totalAmount
     }
 
-    // Muat ulang data varian produk setiap kali layar Kasir dibuka
     LaunchedEffect(Unit) {
         viewModel.onIntent(PosIntent.Refresh)
     }
 
-    // Tangani One-Time Event dari ViewModel
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
@@ -130,16 +148,21 @@ fun PosScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground),
-        containerColor = DarkNavyBackground,
-        snackbarHost = { com.example.finalproject.ui.components.WearIqSnackbarHost(snackbarHostState) }
+            .background(TwilightNavy),
+        containerColor = TwilightNavy,
+        snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             AmbientBackground {
+                UixiqbalScenicHeader(
+                    variant = ScenicVariant.MOONLIGHT,
+                    height = 195.dp
+                )
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -149,139 +172,86 @@ fun PosScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Kasir (POS)",
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WarmCream,
+                                color = TextPrimary,
                                 letterSpacing = (-0.4).sp
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = "Pilih pakaian dan proses transaksi penjualan",
                                 fontSize = 12.sp,
-                                color = WarmCream.copy(alpha = 0.65f)
+                                color = TextSecondary
                             )
                         }
 
-                        // Tombol Ikon Kaca Menuju Riwayat Transaksi
-                        IconButton(
-                            onClick = onNavigateToHistory,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(WarmCream.copy(alpha = 0.08f))
-                                .border(1.dp, WarmCream.copy(alpha = 0.18f), RoundedCornerShape(14.dp))
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
-                                contentDescription = "Riwayat Transaksi",
-                                tint = WarmCream,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        GlassIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                            contentDescription = "Riwayat Transaksi",
+                            onClick = onNavigateToHistory
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    // ================= 2. GLASS SEARCH BAR =================
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = uiState.searchQuery,
-                            onValueChange = { viewModel.onIntent(PosIntent.Search(it)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {
-                                Text(
-                                    text = "Cari nama pakaian atau kode SKU...",
-                                    fontSize = 13.sp,
-                                    color = WarmCream.copy(alpha = 0.40f)
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = "Cari",
-                                    tint = WarmCream.copy(alpha = 0.65f),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            trailingIcon = {
-                                if (uiState.searchQuery.isNotBlank()) {
-                                    IconButton(onClick = { viewModel.onIntent(PosIntent.Search("")) }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Clear,
-                                            contentDescription = "Hapus Pencarian",
-                                            tint = WarmCream.copy(alpha = 0.70f),
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = WarmCream.copy(alpha = 0.08f),
-                                unfocusedContainerColor = WarmCream.copy(alpha = 0.05f),
-                                focusedBorderColor = CrimsonRed,
-                                unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                                focusedTextColor = WarmCream,
-                                unfocusedTextColor = WarmCream,
-                                cursorColor = CrimsonRed
-                            )
-                        )
-                    }
+                    // ================= 2. ANIMATED FROSTED SEARCH BAR =================
+                    AnimatedSearchBar(
+                        query = uiState.searchQuery,
+                        onQueryChange = { viewModel.onIntent(PosIntent.Search(it)) },
+                        placeholder = "Cari nama pakaian atau kode SKU...",
+                        focusAccentColor = SkyAzure,
+                        modifier = Modifier.padding(horizontal = 20.dp)
+                    )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    // ================= 3. BARIS CHIP FILTER KATEGORI =================
+                    // ================= 3. CHIP FILTER KATEGORI =================
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         item {
-                            val isSelected = uiState.selectedCategoryId == null
-                            PosFilterChip(
+                            UixiqbalFilterChip(
                                 label = "Semua",
-                                isSelected = isSelected,
-                                onClick = { viewModel.onIntent(PosIntent.SelectCategory(null)) }
+                                selected = uiState.selectedCategoryId == null,
+                                onClick = { viewModel.onIntent(PosIntent.SelectCategory(null)) },
+                                accentColor = SunsetCoral
                             )
                         }
 
                         items(uiState.categories) { category ->
-                            val isSelected = uiState.selectedCategoryId == category.id
-                            PosFilterChip(
+                            UixiqbalFilterChip(
                                 label = category.name,
-                                isSelected = isSelected,
-                                onClick = { viewModel.onIntent(PosIntent.SelectCategory(category.id)) }
+                                selected = uiState.selectedCategoryId == category.id,
+                                onClick = { viewModel.onIntent(PosIntent.SelectCategory(category.id)) },
+                                accentColor = SunsetCoral
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                    // ================= 4. DAFTAR VARIAN SIAP JUAL (GRID 2 KOLOM) =================
+                    // ================= 4. GRID PRODUK SIAP JUAL =================
                     Box(modifier = Modifier.fillMaxSize()) {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             contentPadding = PaddingValues(
                                 start = 20.dp,
                                 end = 20.dp,
-                                top = 4.dp,
-                                bottom = 200.dp // Ruang aman ekstra di atas Sticky Bar & Floating Bottom Bar
+                                top = 2.dp,
+                                bottom = 200.dp
                             ),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(uiState.products, key = { it.id }) { product ->
@@ -301,86 +271,110 @@ fun PosScreen(
             }
 
             // ================= 5. STICKY FLOATING CHECKOUT BAR =================
-            // Muncul di atas Floating Glass Bottom Navigation Bar saat keranjang tidak kosong
             AnimatedVisibility(
                 visible = uiState.totalItemsCount > 0,
-                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(tween(220)),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(tween(180)),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 92.dp) // Berada tepat di atas dermaga navigasi utama
+                    .navigationBarsPadding()
+                    .padding(bottom = 92.dp)
                     .padding(horizontal = 20.dp)
             ) {
-                Box(
+                val displayItems = if (uiState.totalItemsCount > 0) uiState.totalItemsCount else lastValidItemCount
+                val displayAmount = if (uiState.totalItemsCount > 0) uiState.totalAmount else lastValidTotalAmount
+                val animatedTotal by animateFloatAsState(
+                    targetValue = displayAmount.toFloat(),
+                    animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+                    label = "checkoutBarTotal"
+                )
+                val barShape = RoundedCornerShape(22.dp)
+
+                GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(WarmCream) // Editorial Contrast Cream Solid (#F5EFE6)
-                        .clickable { viewModel.onIntent(PosIntent.OpenCartSheet) }
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .shadow(
+                            elevation = 18.dp,
+                            shape = barShape,
+                            ambientColor = Color.Black.copy(alpha = 0.55f),
+                            spotColor = SunsetCoral.copy(alpha = 0.35f)
+                        )
+                        .bounceClick(pressScale = 0.97f) {
+                            viewModel.onIntent(PosIntent.OpenCartSheet)
+                        },
+                    shape = barShape,
+                    containerColor = TwilightSurface.copy(alpha = 0.96f),
+                    borderTopColor = SunsetPeach.copy(alpha = 0.65f)
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(42.dp)
                                     .clip(CircleShape)
-                                    .background(DarkNavyBackground),
+                                    .background(SunsetCoral.copy(alpha = 0.22f))
+                                    .border(1.dp, SunsetCoral.copy(alpha = 0.50f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.ShoppingCart,
                                     contentDescription = null,
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(18.dp)
+                                    tint = SunsetPeach,
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
 
-                            val displayItems = if (uiState.totalItemsCount > 0) uiState.totalItemsCount else lastValidItemCount
-                            val displayAmount = if (uiState.totalItemsCount > 0) uiState.totalAmount else lastValidTotalAmount
-
                             Column {
+                                AnimatedContent(
+                                    targetState = displayItems,
+                                    transitionSpec = {
+                                        (fadeIn(tween(150)) + scaleIn(initialScale = 0.92f))
+                                            .togetherWith(fadeOut(tween(120)))
+                                    },
+                                    label = "checkoutItemCount"
+                                ) { count ->
+                                    Text(
+                                        text = "$count Pakaian",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TextSecondary
+                                    )
+                                }
                                 Text(
-                                    text = "$displayItems Pakaian",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = DarkNavyBackground.copy(alpha = 0.70f)
-                                )
-                                Text(
-                                    text = formatRupiah(displayAmount),
+                                    text = formatRupiah(animatedTotal.toDouble()),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = DarkNavyBackground
+                                    color = TextPrimary
                                 )
                             }
                         }
 
-                        // Tombol Aksi "Bayar" (Red Solid #E63946)
-                        Button(
+                        val payInteraction = remember { MutableInteractionSource() }
+                        SunsetPillButton(
                             onClick = { viewModel.onIntent(PosIntent.OpenCartSheet) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = CrimsonRed,
-                                contentColor = WarmCream
-                            ),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                            modifier = Modifier.bouncePress(payInteraction, pressScale = 0.94f)
                         ) {
                             Text(
                                 text = "Bayar",
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
                             )
                             Spacer(modifier = Modifier.size(6.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                 contentDescription = null,
+                                tint = TextPrimary,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -390,7 +384,6 @@ fun PosScreen(
         }
     }
 
-    // ================= MODAL BOTTOM SHEET KERANJANG =================
     if (uiState.isCartSheetOpen) {
         CartCheckoutBottomSheet(
             sheetState = cartSheetState,
@@ -416,9 +409,6 @@ fun PosScreen(
     }
 }
 
-/**
- * Kartu Produk POS dengan Kontrol Kuantitas Langsung
- */
 @Composable
 private fun PosProductCard(
     product: ProductVariant,
@@ -428,40 +418,55 @@ private fun PosProductCard(
     onDecrement: () -> Unit
 ) {
     val isOutOfStock = product.stock <= 0
+    val isInCart = cartQty > 0
 
     val stockColor = when {
-        isOutOfStock -> ErrorBrightRed
-        product.stock <= product.minStock -> WarningAmber
-        else -> SuccessEmerald
+        isOutOfStock -> CoralRose
+        product.stock <= product.minStock -> AmberGold
+        else -> SageMint
     }
 
-    val stockLabel = when {
-        isOutOfStock -> "Habis"
-        product.stock <= product.minStock -> "${product.stock} pcs"
-        else -> "${product.stock} pcs"
-    }
+    val stockLabel = if (isOutOfStock) "Habis" else "${product.stock} pcs"
 
-    Box(
+    val cardContainerColor by animateColorAsState(
+        targetValue = if (isInCart) Color(0x26FF6B4A) else FrostedGlassCard,
+        animationSpec = tween(220),
+        label = "posCardContainer"
+    )
+    val cardBorderTop by animateColorAsState(
+        targetValue = if (isInCart) SunsetCoral.copy(alpha = 0.85f) else FrostedBorderTop,
+        animationSpec = tween(220),
+        label = "posCardBorderTop"
+    )
+    val cardBorderBottom by animateColorAsState(
+        targetValue = if (isInCart) SunsetPeach.copy(alpha = 0.35f) else FrostedBorderBottom,
+        animationSpec = tween(220),
+        label = "posCardBorderBottom"
+    )
+
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(WarmCream.copy(alpha = 0.07f))
-            .border(
-                1.dp,
-                Brush.linearGradient(listOf(WarmCream.copy(alpha = 0.20f), Color.Transparent)),
-                RoundedCornerShape(20.dp)
-            )
-            .alpha(if (isOutOfStock) 0.48f else 1.0f)
-            .padding(10.dp)
+            .alpha(if (isOutOfStock) 0.52f else 1.0f),
+        shape = RoundedCornerShape(22.dp),
+        containerColor = cardContainerColor,
+        borderTopColor = cardBorderTop,
+        borderBottomColor = cardBorderBottom
     ) {
-        Column {
-            // Foto Produk 4:3
+        Column(modifier = Modifier.padding(12.dp)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 3f)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(DarkNavyContainerHigh.copy(alpha = 0.65f))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFF1F3858),
+                                Color(0xFF14243A)
+                            )
+                        )
+                    )
             ) {
                 val imageFile = product.imageUrl?.let { File(it) }
                 if (imageFile != null && imageFile.exists()) {
@@ -473,36 +478,56 @@ private fun PosProductCard(
                     )
                 } else {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.radialGradient(
+                                    colors = listOf(
+                                        SkyAzure.copy(alpha = 0.14f),
+                                        Color.Transparent
+                                    ),
+                                    center = Offset(0f, 0f),
+                                    radius = 320f
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Checkroom,
-                            contentDescription = null,
-                            tint = WarmCream.copy(alpha = 0.35f),
-                            modifier = Modifier.size(34.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(FrostedGlassFill)
+                                .border(1.dp, FrostedBorderTop.copy(alpha = 0.25f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Checkroom,
+                                contentDescription = null,
+                                tint = TextSecondary.copy(alpha = 0.85f),
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                     }
                 }
 
-                // Badge Ukuran & Warna
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(6.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(DarkNavyBackground.copy(alpha = 0.85f))
+                        .background(TwilightNavy.copy(alpha = 0.85f))
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                 ) {
                     Text(
                         text = "${product.size} • ${product.color}",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WarmCream
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                // Badge Sisa Stok
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -515,146 +540,186 @@ private fun PosProductCard(
                         text = stockLabel,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WarmCream
+                        color = TwilightNavy
                     )
+                }
+
+                // Badge jumlah di keranjang dengan pop-scale animation
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = isInCart,
+                    enter = scaleIn(initialScale = 0.65f, animationSpec = tween(180)) + fadeIn(tween(180)),
+                    exit = scaleOut(targetScale = 0.65f, animationSpec = tween(150)) + fadeOut(tween(150)),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .shadow(
+                                elevation = 6.dp,
+                                shape = CircleShape,
+                                ambientColor = SunsetCoral,
+                                spotColor = SunsetCoral
+                            )
+                            .clip(CircleShape)
+                            .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AnimatedContent(
+                            targetState = cartQty,
+                            transitionSpec = {
+                                (scaleIn(initialScale = 0.78f, animationSpec = tween(150)) + fadeIn(tween(150)))
+                                    .togetherWith(fadeOut(tween(100)))
+                            },
+                            label = "cartCornerBadge"
+                        ) { qty ->
+                            Text(
+                                text = "${qty}x",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TextPrimary
+                            )
+                        }
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Nama Produk
             Text(
                 text = product.name,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = WarmCream,
+                color = TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                lineHeight = 17.sp
+                lineHeight = 18.sp
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Harga Jual
             Text(
                 text = formatRupiah(product.price),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = WarmCream
+                color = SunsetPeach
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Kontrol Keranjang
-            if (cartQty == 0) {
-                // Tombol "+ Tambah"
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isOutOfStock) WarmCream.copy(alpha = 0.05f) else WarmCream.copy(alpha = 0.10f))
-                        .border(
-                            1.dp,
-                            if (isOutOfStock) WarmCream.copy(alpha = 0.10f) else CrimsonRed.copy(alpha = 0.50f),
-                            RoundedCornerShape(10.dp)
+            AnimatedContent(
+                targetState = isInCart,
+                transitionSpec = {
+                    (fadeIn(tween(200)) + scaleIn(initialScale = 0.94f, animationSpec = tween(200)))
+                        .togetherWith(fadeOut(tween(140)) + scaleOut(targetScale = 0.94f, animationSpec = tween(140)))
+                },
+                label = "posCardActionMorph"
+            ) { inCart ->
+                if (!inCart) {
+                    val addBrush = if (isOutOfStock) {
+                        Brush.horizontalGradient(
+                            listOf(FrostedGlassFill.copy(alpha = 0.05f), FrostedGlassFill.copy(alpha = 0.05f))
                         )
-                        .clickable(enabled = !isOutOfStock, onClick = onAddToCart),
-                    contentAlignment = Alignment.Center
-                ) {
+                    } else {
+                        Brush.horizontalGradient(
+                            listOf(SunsetCoral.copy(alpha = 0.22f), SunsetPeach.copy(alpha = 0.14f))
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp)
+                            .bounceClick(
+                                enabled = !isOutOfStock,
+                                pressScale = 0.94f,
+                                onClick = onAddToCart
+                            )
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(addBrush)
+                            .border(
+                                1.dp,
+                                if (isOutOfStock) FrostedBorderBottom else SunsetCoral.copy(alpha = 0.65f),
+                                RoundedCornerShape(16.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = null,
+                                tint = if (isOutOfStock) TextMuted else SunsetPeach,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = if (isOutOfStock) "Stok Habis" else "Tambah",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isOutOfStock) TextMuted else TextPrimary
+                            )
+                        }
+                    }
+                } else {
                     Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach))),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = null,
-                            tint = if (isOutOfStock) WarmCream.copy(alpha = 0.4f) else CrimsonRed,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = if (isOutOfStock) "Stok Habis" else "Tambah",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isOutOfStock) WarmCream.copy(alpha = 0.4f) else WarmCream
-                        )
-                    }
-                }
-            } else {
-                // Stepper [- qty +]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(CrimsonRed),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clickable(onClick = onDecrement),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Remove,
-                            contentDescription = "Kurang",
-                            tint = WarmCream,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .bounceClick(pressScale = 0.85f, onClick = onDecrement),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Remove,
+                                contentDescription = "Kurang",
+                                tint = TextPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
 
-                    Text(
-                        text = "$cartQty",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = WarmCream
-                    )
+                        AnimatedContent(
+                            targetState = cartQty,
+                            transitionSpec = {
+                                (scaleIn(initialScale = 0.8f, animationSpec = tween(150)) + fadeIn(tween(150)))
+                                    .togetherWith(fadeOut(tween(100)))
+                            },
+                            label = "inlineStepperQty"
+                        ) { qty ->
+                            Text(
+                                text = "$qty",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
 
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clickable(onClick = onIncrement),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = "Tambah",
-                            tint = WarmCream,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .bounceClick(pressScale = 0.85f, onClick = onIncrement),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = "Tambah",
+                                tint = TextPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PosFilterChip(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (isSelected) WarmCream else WarmCream.copy(alpha = 0.08f))
-            .border(
-                1.dp,
-                if (isSelected) WarmCream else WarmCream.copy(alpha = 0.15f),
-                RoundedCornerShape(50)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp)
-    ) {
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) DarkNavyBackground else WarmCream
-        )
     }
 }
 

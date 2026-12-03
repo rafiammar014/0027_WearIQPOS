@@ -1,13 +1,25 @@
 package com.example.finalproject.ui.screens.receipt
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,15 +41,13 @@ import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,15 +65,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.Transaction
 import com.example.finalproject.ui.components.AmbientBackground
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ScenicVariant
+import com.example.finalproject.ui.components.ShimmerCtaButton
+import com.example.finalproject.ui.components.UixiqbalScenicHeader
+import com.example.finalproject.ui.components.WearIqSnackbarHost
+import com.example.finalproject.ui.components.bouncePress
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
+import com.example.finalproject.utils.DateFormatter
 import com.example.finalproject.utils.FileStorageHelper
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.DecimalFormat
+
+private val ReceiptPaperColor = Color(0xFFF6F2EA)
+private val ReceiptEmerald = Color(0xFF0F8B5F)
 
 @Composable
 fun ReceiptScreen(
@@ -78,12 +106,35 @@ fun ReceiptScreen(
     var selectedArchiveFile by remember { mutableStateOf<File?>(null) }
     var archiveFileContent by remember { mutableStateOf<String?>(null) }
 
+    var paperVisible by remember(transaction.id, transaction.invoiceNumber) { mutableStateOf(false) }
+    var pdfSavedFeedback by remember { mutableStateOf(false) }
+    var txtSavedFeedback by remember { mutableStateOf(false) }
+
+    LaunchedEffect(transaction.id, transaction.invoiceNumber) {
+        paperVisible = true
+    }
+
+    LaunchedEffect(pdfSavedFeedback) {
+        if (pdfSavedFeedback) {
+            delay(2000)
+            pdfSavedFeedback = false
+        }
+    }
+
+    LaunchedEffect(txtSavedFeedback) {
+        if (txtSavedFeedback) {
+            delay(2000)
+            txtSavedFeedback = false
+        }
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground),
-        containerColor = DarkNavyBackground,
-        snackbarHost = { com.example.finalproject.ui.components.WearIqSnackbarHost(snackbarHostState) }
+            .background(TwilightNavy),
+        containerColor = TwilightNavy,
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -91,264 +142,341 @@ fun ReceiptScreen(
                 .padding(innerPadding)
         ) {
             AmbientBackground {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp)
-                ) {
-                    // Top Bar
-                    Row(
+                Box(modifier = Modifier.fillMaxSize()) {
+                    UixiqbalScenicHeader(
+                        variant = ScenicVariant.MOONLIGHT,
+                        height = 240.dp,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
+
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .fillMaxSize()
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp)
                     ) {
-                        IconButton(
-                            onClick = onBack,
+                        // Top Bar
+                        Row(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(WarmCream.copy(alpha = 0.08f))
+                                .fillMaxWidth()
+                                .padding(vertical = 14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            GlassIconButton(
+                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Kembali",
-                                tint = WarmCream,
-                                modifier = Modifier.size(20.dp)
+                                onClick = onBack
                             )
-                        }
 
-                        Text(
-                            text = "Struk Pembelian Digital",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = WarmCream
-                        )
-
-                        // Tombol Lihat Arsip Struk
-                        IconButton(
-                            onClick = { isArchiveDialogOpen = true },
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(WarmCream.copy(alpha = 0.08f))
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Folder,
-                                contentDescription = "Arsip Struk",
-                                tint = WarmCream,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // ================= KARTU STRUK THERMAL MODERN (CREAM SOLID) =================
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(WarmCream) // Editorial Contrast Cream Solid (#F5EFE6)
-                            .padding(22.dp)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // Header Toko
                             Text(
-                                text = "WEARIQ BOUTIQUE",
-                                fontSize = 20.sp,
+                                text = "Struk Pembelian Digital",
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = DarkNavyBackground,
-                                letterSpacing = 1.sp
-                            )
-                            Text(
-                                text = "Fashion & Apparel Point of Sale",
-                                fontSize = 11.sp,
-                                color = DarkNavyBackground.copy(alpha = 0.65f)
-                            )
-                            Text(
-                                text = "Jl. Busana Trendi No. 27, Indonesia",
-                                fontSize = 10.sp,
-                                color = DarkNavyBackground.copy(alpha = 0.50f)
+                                color = TextPrimary
                             )
 
-                            Spacer(modifier = Modifier.height(14.dp))
-                            DashedDivider()
-                            Spacer(modifier = Modifier.height(14.dp))
+                            GlassIconButton(
+                                icon = Icons.Rounded.Folder,
+                                contentDescription = "Arsip Struk",
+                                onClick = { isArchiveDialogOpen = true }
+                            )
+                        }
 
-                            // Metadata Transaksi
-                            ReceiptRow("No. Invoice", transaction.invoiceNumber)
-                            ReceiptRow("Tanggal", com.example.finalproject.utils.DateFormatter.formatIsoToIndonesian(transaction.createdAt))
-                            ReceiptRow("Kasir", transaction.cashierName ?: "Kasir Toko")
-                            ReceiptRow("Pelanggan", transaction.customerName ?: "Pelanggan Umum")
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                            Spacer(modifier = Modifier.height(14.dp))
-                            DashedDivider()
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // Rincian Item Pakaian
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                transaction.items.forEach { item ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.Top
+                        // ================= KARTU STRUK THERMAL MODERN (ANIMASI TERCETAK) =================
+                        AnimatedVisibility(
+                            visible = paperVisible,
+                            enter = slideInVertically(
+                                initialOffsetY = { it / 6 },
+                                animationSpec = spring(
+                                    dampingRatio = 0.82f,
+                                    stiffness = Spring.StiffnessMediumLow
+                                )
+                            ) + fadeIn(tween(320)) + scaleIn(
+                                initialScale = 0.97f,
+                                animationSpec = tween(320)
+                            )
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(ReceiptPaperColor)
+                                    .border(1.dp, FrostedBorderTop, RoundedCornerShape(22.dp))
+                                    .padding(22.dp)
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    // Status Badge Transaksi Berhasil
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .background(ReceiptEmerald.copy(alpha = 0.12f))
+                                            .border(
+                                                1.dp,
+                                                ReceiptEmerald.copy(alpha = 0.30f),
+                                                CircleShape
+                                            )
+                                            .padding(horizontal = 12.dp, vertical = 5.dp)
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = item.productName,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = DarkNavyBackground
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.CheckCircle,
+                                                contentDescription = null,
+                                                tint = ReceiptEmerald,
+                                                modifier = Modifier.size(14.dp)
                                             )
                                             Text(
-                                                text = "${item.quantity} x ${formatRupiah(item.unitPrice)}",
+                                                text = "Transaksi Berhasil",
                                                 fontSize = 11.sp,
-                                                color = DarkNavyBackground.copy(alpha = 0.60f)
+                                                fontWeight = FontWeight.Bold,
+                                                color = ReceiptEmerald
                                             )
                                         }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    Text(
+                                        text = "WEARIQ BOUTIQUE",
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TwilightNavy,
+                                        letterSpacing = 1.sp
+                                    )
+                                    Text(
+                                        text = "Fashion & Apparel Point of Sale",
+                                        fontSize = 11.sp,
+                                        color = TwilightNavy.copy(alpha = 0.65f)
+                                    )
+                                    Text(
+                                        text = "Jl. Busana Trendi No. 27, Indonesia",
+                                        fontSize = 10.sp,
+                                        color = TwilightNavy.copy(alpha = 0.50f)
+                                    )
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    DashedDivider()
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    ReceiptRow("No. Invoice", transaction.invoiceNumber)
+                                    ReceiptRow("Tanggal", DateFormatter.formatIsoToIndonesian(transaction.createdAt))
+                                    ReceiptRow("Kasir", transaction.cashierName ?: "Kasir Toko")
+                                    ReceiptRow("Pelanggan", transaction.customerName ?: "Pelanggan Umum")
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    DashedDivider()
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        transaction.items.forEach { item ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.Top
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = item.productName,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = TwilightNavy
+                                                    )
+                                                    Text(
+                                                        text = "${item.quantity} x ${formatRupiah(item.unitPrice)}",
+                                                        fontSize = 11.sp,
+                                                        color = TwilightNavy.copy(alpha = 0.60f)
+                                                    )
+                                                }
+                                                Text(
+                                                    text = formatRupiah(item.subtotal),
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = TwilightNavy
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    DashedDivider()
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    ReceiptRow("Total Belanja", formatRupiah(transaction.totalAmount), isBold = true)
+                                    ReceiptRow("Metode Bayar", transaction.paymentMethod)
+                                    ReceiptRow("Uang Diterima", formatRupiah(transaction.amountPaid))
+                                    ReceiptRow("Kembalian", formatRupiah(transaction.change), isBold = true, isHighlight = true)
+
+                                    if (!transaction.note.isNullOrBlank()) {
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        ReceiptRow("Catatan", transaction.note)
+                                    }
+
+                                    Spacer(modifier = Modifier.height(18.dp))
+                                    DashedDivider()
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    Text(
+                                        text = "Terima kasih atas kunjungan Anda!",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TwilightNavy
+                                    )
+                                    Text(
+                                        text = "Barang yang sudah dibeli tidak dapat ditukar tanpa struk asli.",
+                                        fontSize = 10.sp,
+                                        color = TwilightNavy.copy(alpha = 0.55f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(top = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // ================= AKSI PENYIMPANAN BERKAS LOKAL =================
+                        Text(
+                            text = "Simpan Struk ke Penyimpanan Perangkat",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            val pdfInteraction = remember { MutableInteractionSource() }
+                            Button(
+                                onClick = {
+                                    val lines = buildPdfReceiptLines(transaction)
+                                    val file = FileStorageHelper.saveSimplePdfReceipt(
+                                        context = context,
+                                        fileName = transaction.invoiceNumber,
+                                        lines = lines
+                                    )
+                                    pdfSavedFeedback = true
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Struk PDF berhasil disimpan di: ${file.name}")
+                                    }
+                                },
+                                interactionSource = pdfInteraction,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .bouncePress(pdfInteraction, pressScale = 0.94f)
+                                    .border(
+                                        1.dp,
+                                        if (pdfSavedFeedback) SageMint.copy(alpha = 0.65f) else FrostedBorderBottom,
+                                        RoundedCornerShape(16.dp)
+                                    ),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (pdfSavedFeedback) SageMint.copy(alpha = 0.16f) else FrostedGlassFill,
+                                    contentColor = TextPrimary
+                                )
+                            ) {
+                                AnimatedContent(
+                                    targetState = pdfSavedFeedback,
+                                    transitionSpec = {
+                                        (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f))
+                                            .togetherWith(fadeOut(tween(140)))
+                                    },
+                                    label = "pdfSaveFeedback"
+                                ) { isSaved ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = if (isSaved) Icons.Rounded.CheckCircle else Icons.Rounded.PictureAsPdf,
+                                            contentDescription = null,
+                                            tint = if (isSaved) SageMint else SunsetCoral,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = formatRupiah(item.subtotal),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = DarkNavyBackground
+                                            text = if (isSaved) "Tersimpan" else "Simpan PDF",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     }
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(14.dp))
-                            DashedDivider()
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // Rincian Total & Pembayaran
-                            ReceiptRow("Total Belanja", formatRupiah(transaction.totalAmount), isBold = true)
-                            ReceiptRow("Metode Bayar", transaction.paymentMethod)
-                            ReceiptRow("Uang Diterima", formatRupiah(transaction.amountPaid))
-                            ReceiptRow("Kembalian", formatRupiah(transaction.change), isBold = true, isHighlight = true)
-
-                            if (!transaction.note.isNullOrBlank()) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                ReceiptRow("Catatan", transaction.note)
+                            val txtInteraction = remember { MutableInteractionSource() }
+                            Button(
+                                onClick = {
+                                    val content = buildTextReceiptContent(transaction)
+                                    val file = FileStorageHelper.saveTxtReceipt(
+                                        context = context,
+                                        fileName = transaction.invoiceNumber,
+                                        textContent = content
+                                    )
+                                    txtSavedFeedback = true
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Struk TXT berhasil disimpan di: ${file.name}")
+                                    }
+                                },
+                                interactionSource = txtInteraction,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .bouncePress(txtInteraction, pressScale = 0.94f)
+                                    .border(
+                                        1.dp,
+                                        if (txtSavedFeedback) SageMint.copy(alpha = 0.65f) else FrostedBorderBottom,
+                                        RoundedCornerShape(16.dp)
+                                    ),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (txtSavedFeedback) SageMint.copy(alpha = 0.16f) else FrostedGlassFill,
+                                    contentColor = TextPrimary
+                                )
+                            ) {
+                                AnimatedContent(
+                                    targetState = txtSavedFeedback,
+                                    transitionSpec = {
+                                        (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f))
+                                            .togetherWith(fadeOut(tween(140)))
+                                    },
+                                    label = "txtSaveFeedback"
+                                ) { isSaved ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = if (isSaved) Icons.Rounded.CheckCircle else Icons.Rounded.Description,
+                                            contentDescription = null,
+                                            tint = if (isSaved) SageMint else SkyAzure,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = if (isSaved) "Tersimpan" else "Simpan TXT",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
                             }
-
-                            Spacer(modifier = Modifier.height(18.dp))
-                            DashedDivider()
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // Footer Struk
-                            Text(
-                                text = "Terima kasih atas kunjungan Anda!",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DarkNavyBackground
-                            )
-                            Text(
-                                text = "Barang yang sudah dibeli tidak dapat ditukar tanpa struk asli.",
-                                fontSize = 10.sp,
-                                color = DarkNavyBackground.copy(alpha = 0.50f),
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // ================= AKSI PENYIMPANAN BERKAS LOKAL =================
-                    Text(
-                        text = "Simpan Struk ke Penyimpanan Perangkat",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = WarmCream
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        // Tombol Simpan PDF
-                        Button(
-                            onClick = {
-                                val lines = buildPdfReceiptLines(transaction)
-                                val file = FileStorageHelper.saveSimplePdfReceipt(
-                                    context = context,
-                                    fileName = transaction.invoiceNumber,
-                                    lines = lines
-                                )
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("Struk PDF berhasil disimpan di: ${file.name}")
-                                }
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WarmCream.copy(alpha = 0.12f),
-                                contentColor = WarmCream
-                            )
-                        ) {
-                            Icon(imageVector = Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Simpan PDF", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
-                        // Tombol Simpan TXT
-                        Button(
-                            onClick = {
-                                val content = buildTextReceiptContent(transaction)
-                                val file = FileStorageHelper.saveTxtReceipt(
-                                    context = context,
-                                    fileName = transaction.invoiceNumber,
-                                    textContent = content
-                                )
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("Struk TXT berhasil disimpan di: ${file.name}")
-                                }
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WarmCream.copy(alpha = 0.12f),
-                                contentColor = WarmCream
-                            )
-                        ) {
-                            Icon(imageVector = Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Simpan TXT", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                        Spacer(modifier = Modifier.height(18.dp))
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Tombol Selesai (Kembali ke Kasir)
-                    Button(
-                        onClick = onBack,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = CrimsonRed,
-                            contentColor = WarmCream
+                        ShimmerCtaButton(
+                            text = "Selesai & Transaksi Baru",
+                            icon = Icons.Rounded.CheckCircle,
+                            onClick = onBack
                         )
-                    ) {
-                        Icon(imageVector = Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Selesai & Transaksi Baru", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    }
 
-                    Spacer(modifier = Modifier.height(30.dp))
+                        Spacer(modifier = Modifier.height(30.dp))
+                    }
                 }
             }
         }
@@ -360,12 +488,12 @@ fun ReceiptScreen(
 
         AlertDialog(
             onDismissRequest = { isArchiveDialogOpen = false },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(imageVector = Icons.Rounded.Folder, contentDescription = null, tint = WarmCream, modifier = Modifier.size(20.dp))
-                    Text("Arsip Struk Lokal", fontWeight = FontWeight.Bold, color = WarmCream, fontSize = 17.sp)
+                    Icon(imageVector = Icons.Rounded.Folder, contentDescription = null, tint = SkyAzure, modifier = Modifier.size(20.dp))
+                    Text("Arsip Struk Lokal", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 17.sp)
                 }
             },
             text = {
@@ -373,7 +501,7 @@ fun ReceiptScreen(
                     Text(
                         text = "Berkas struk yang tersimpan di internal storage (${savedFiles.size} berkas):",
                         fontSize = 12.sp,
-                        color = WarmCream.copy(alpha = 0.70f)
+                        color = TextSecondary
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -381,7 +509,7 @@ fun ReceiptScreen(
                         Text(
                             text = "Belum ada struk yang disimpan ke perangkat.",
                             fontSize = 12.sp,
-                            color = WarmCream.copy(alpha = 0.40f)
+                            color = TextMuted
                         )
                     } else {
                         savedFiles.forEach { file ->
@@ -389,24 +517,25 @@ fun ReceiptScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 4.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(FrostedGlassFill)
+                                    .border(1.dp, FrostedBorderBottom, RoundedCornerShape(14.dp))
                                     .clickable {
                                         selectedArchiveFile = file
                                         archiveFileContent = FileStorageHelper.readTxtReceipt(file)
                                     }
-                                    .padding(10.dp)
+                                    .padding(12.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
-                                        Text(file.name, fontWeight = FontWeight.Bold, color = WarmCream, fontSize = 12.sp)
-                                        Text("${file.length()} bytes", color = WarmCream.copy(alpha = 0.5f), fontSize = 10.sp)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(file.name, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 12.sp)
+                                        Text("${file.length()} bytes", color = TextMuted, fontSize = 10.sp)
                                     }
-                                    Text("Buka", color = CrimsonRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Buka", color = SunsetCoral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -415,7 +544,7 @@ fun ReceiptScreen(
             },
             confirmButton = {
                 TextButton(onClick = { isArchiveDialogOpen = false }) {
-                    Text("Tutup", color = WarmCream)
+                    Text("Tutup", color = TextPrimary)
                 }
             }
         )
@@ -428,13 +557,13 @@ fun ReceiptScreen(
                 selectedArchiveFile = null
                 archiveFileContent = null
             },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Text(
                     text = selectedArchiveFile?.name.orEmpty(),
                     fontWeight = FontWeight.Bold,
-                    color = WarmCream,
+                    color = TextPrimary,
                     fontSize = 15.sp
                 )
             },
@@ -443,15 +572,15 @@ fun ReceiptScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(WarmCream.copy(alpha = 0.06f))
-                            .padding(12.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(FrostedGlassFill)
+                            .padding(14.dp)
                     ) {
                         Text(
                             text = archiveFileContent.orEmpty(),
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
-                            color = WarmCream,
+                            color = TextPrimary,
                             lineHeight = 16.sp
                         )
                     }
@@ -462,7 +591,7 @@ fun ReceiptScreen(
                     selectedArchiveFile = null
                     archiveFileContent = null
                 }) {
-                    Text("Tutup", color = WarmCream)
+                    Text("Tutup", color = TextPrimary)
                 }
             }
         )
@@ -477,7 +606,9 @@ private fun ReceiptRow(
     isHighlight: Boolean = false
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -485,13 +616,13 @@ private fun ReceiptRow(
             text = label,
             fontSize = if (isBold) 13.sp else 12.sp,
             fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-            color = DarkNavyBackground.copy(alpha = 0.75f)
+            color = TwilightNavy.copy(alpha = 0.75f)
         )
         Text(
             text = value,
             fontSize = if (isBold) 14.sp else 12.sp,
             fontWeight = if (isBold) FontWeight.Bold else FontWeight.Medium,
-            color = if (isHighlight) SuccessEmerald else DarkNavyBackground
+            color = if (isHighlight) ReceiptEmerald else TwilightNavy
         )
     }
 }
@@ -500,7 +631,7 @@ private fun ReceiptRow(
 private fun DashedDivider() {
     Text(
         text = "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
-        color = DarkNavyBackground.copy(alpha = 0.25f),
+        color = TwilightNavy.copy(alpha = 0.25f),
         fontSize = 12.sp,
         maxLines = 1,
         modifier = Modifier.fillMaxWidth(),
@@ -517,7 +648,7 @@ private fun buildPdfReceiptLines(tx: Transaction): List<String> {
     list.add("Invoice : ${tx.invoiceNumber}")
     list.add("Kasir   : ${tx.cashierName ?: "Kasir Toko"}")
     list.add("Customer: ${tx.customerName ?: "Umum"}")
-    list.add("Waktu   : ${com.example.finalproject.utils.DateFormatter.formatIsoToIndonesian(tx.createdAt)}")
+    list.add("Waktu   : ${DateFormatter.formatIsoToIndonesian(tx.createdAt)}")
     list.add("--------------------------------")
     tx.items.forEach { item ->
         list.add("${item.productName}")
@@ -546,7 +677,7 @@ private fun buildTextReceiptContent(tx: Transaction): String {
         appendLine("Invoice : ${tx.invoiceNumber}")
         appendLine("Kasir   : ${tx.cashierName ?: "Kasir Toko"}")
         appendLine("Customer: ${tx.customerName ?: "Umum"}")
-        appendLine("Waktu   : ${com.example.finalproject.utils.DateFormatter.formatIsoToIndonesian(tx.createdAt)}")
+        appendLine("Waktu   : ${DateFormatter.formatIsoToIndonesian(tx.createdAt)}")
         appendLine("--------------------------------")
         tx.items.forEach { item ->
             appendLine("${item.productName}")

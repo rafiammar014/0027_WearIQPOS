@@ -1,17 +1,38 @@
 package com.example.finalproject.ui.screens.pos.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,9 +50,6 @@ import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,25 +61,43 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ShimmerCtaButton
+import com.example.finalproject.ui.components.bounceClick
 import com.example.finalproject.ui.screens.pos.CartItem
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavySurface
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
+import com.example.finalproject.utils.ThousandSeparatorVisualTransformation
 import java.text.DecimalFormat
+import kotlin.math.abs
 
 private val PAYMENT_METHODS = listOf("TUNAI", "QRIS", "DEBIT")
 
@@ -92,7 +128,6 @@ fun CartCheckoutBottomSheet(
         mutableStateOf(totalAmount.toLong().toString())
     }
 
-    // Hitung nominal bayar & kembalian
     val isCash = selectedPaymentMethod == "TUNAI"
     val finalAmountPaid = if (isCash) {
         cashPaidText.toDoubleOrNull() ?: 0.0
@@ -102,17 +137,38 @@ fun CartCheckoutBottomSheet(
     val change = finalAmountPaid - totalAmount
     val isPaymentValid = finalAmountPaid >= totalAmount && totalAmount > 0
 
+    val animatedTotal by animateIntAsState(
+        targetValue = totalAmount.toInt(),
+        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+        label = "sheetTotalAnim"
+    )
+    val animatedPaid by animateIntAsState(
+        targetValue = finalAmountPaid.toInt(),
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "sheetPaidAnim"
+    )
+    val animatedChangeAbs by animateIntAsState(
+        targetValue = abs(change.toInt()),
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "sheetChangeAnim"
+    )
+    val changeColor by animateColorAsState(
+        targetValue = if (change >= 0) SageMint else CoralRose,
+        animationSpec = tween(220),
+        label = "sheetChangeColor"
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = DarkNavySurface,
+        containerColor = TwilightSurface,
         dragHandle = {
             Box(
                 modifier = Modifier
                     .padding(vertical = 12.dp)
                     .size(width = 44.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(WarmCream.copy(alpha = 0.25f))
+                    .background(FrostedBorderTop)
             )
         }
     ) {
@@ -122,7 +178,7 @@ fun CartCheckoutBottomSheet(
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
         ) {
             // Header Bottom Sheet
@@ -133,19 +189,20 @@ fun CartCheckoutBottomSheet(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(CrimsonRed.copy(alpha = 0.20f)),
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SunsetCoral.copy(alpha = 0.20f))
+                            .border(1.dp, SunsetCoral.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ShoppingCart,
                             contentDescription = null,
-                            tint = CrimsonRed,
+                            tint = SunsetPeach,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -154,47 +211,37 @@ fun CartCheckoutBottomSheet(
                             text = "Keranjang Belanja",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Text(
                             text = "${cartItems.sumOf { it.quantity }} Pakaian dipilih",
                             fontSize = 12.sp,
-                            color = WarmCream.copy(alpha = 0.65f)
+                            color = TextSecondary
                         )
                     }
                 }
 
-                IconButton(
+                GlassIconButton(
+                    icon = Icons.Rounded.Close,
+                    contentDescription = "Tutup",
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(WarmCream.copy(alpha = 0.10f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Tutup",
-                        tint = WarmCream,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    size = 38.dp
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // ================= 1. DAFTAR ITEM KERANJANG =================
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 cartItems.forEach { item ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(WarmCream.copy(alpha = 0.05f))
-                            .border(1.dp, WarmCream.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
-                            .padding(12.dp)
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -203,10 +250,11 @@ fun CartCheckoutBottomSheet(
                                     text = item.product.name,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = WarmCream,
-                                    maxLines = 1
+                                    color = TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -214,84 +262,92 @@ fun CartCheckoutBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(6.dp))
-                                            .background(DarkNavyBackground)
+                                            .background(TwilightNavy)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = "${item.product.size} • ${item.product.color}",
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = WarmCream
+                                            color = TextPrimary
                                         )
                                     }
                                     Text(
                                         text = "@${formatRupiah(item.product.price)}",
                                         fontSize = 11.sp,
-                                        color = WarmCream.copy(alpha = 0.60f)
+                                        color = TextMuted
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(5.dp))
                                 Text(
                                     text = formatRupiah(item.subtotal),
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = WarmCream
+                                    fontWeight = FontWeight.Bold,
+                                    color = SunsetPeach
                                 )
                             }
 
-                            // Stepper Kuantitas [- qty +]
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(WarmCream.copy(alpha = 0.10f))
-                                        .clickable { onDecrement(item.product.id) },
+                                        .size(32.dp)
+                                        .bounceClick(pressScale = 0.88f) { onDecrement(item.product.id) }
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(FrostedGlassFill),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Remove,
                                         contentDescription = "Kurang",
-                                        tint = WarmCream,
+                                        tint = TextPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
 
-                                Text(
-                                    text = "${item.quantity}",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = WarmCream,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
+                                AnimatedContent(
+                                    targetState = item.quantity,
+                                    transitionSpec = {
+                                        (scaleIn(initialScale = 0.78f, animationSpec = tween(150)) + fadeIn(tween(150)))
+                                            .togetherWith(fadeOut(tween(100)))
+                                    },
+                                    label = "cartItemQty_${item.product.id}"
+                                ) { qty ->
+                                    Text(
+                                        text = "$qty",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary,
+                                        modifier = Modifier.padding(horizontal = 4.dp)
+                                    )
+                                }
 
                                 Box(
                                     modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(CrimsonRed)
-                                        .clickable { onIncrement(item.product.id) },
+                                        .size(32.dp)
+                                        .bounceClick(pressScale = 0.88f) { onIncrement(item.product.id) }
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach))),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Add,
                                         contentDescription = "Tambah",
-                                        tint = WarmCream,
+                                        tint = TextPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
 
                                 IconButton(
                                     onClick = { onRemove(item.product.id) },
-                                    modifier = Modifier.size(30.dp)
+                                    modifier = Modifier.size(32.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Delete,
                                         contentDescription = "Hapus",
-                                        tint = ErrorBrightRed.copy(alpha = 0.75f),
+                                        tint = CoralRose,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -301,189 +357,229 @@ fun CartCheckoutBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = WarmCream.copy(alpha = 0.10f))
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // ================= 2. DATA PELANGGAN & CATATAN =================
+            // ================= 2. DATA PELANGGAN & CATATAN (100% SEJAJAR) =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
             ) {
-                OutlinedTextField(
-                    value = customerName,
-                    onValueChange = { customerName = it },
-                    modifier = Modifier.weight(1f),
-                    label = { Text("Nama Pelanggan", fontSize = 11.sp, color = WarmCream.copy(alpha = 0.65f)) },
-                    placeholder = { Text("Umum", fontSize = 12.sp, color = WarmCream.copy(alpha = 0.35f)) },
-                    leadingIcon = {
-                        Icon(imageVector = Icons.Rounded.Person, contentDescription = null, tint = WarmCream.copy(alpha = 0.65f), modifier = Modifier.size(16.dp))
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WarmCream,
-                        unfocusedTextColor = WarmCream,
-                        focusedBorderColor = CrimsonRed,
-                        unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                        cursorColor = CrimsonRed
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Nama Pelanggan",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    SheetFocusTextField(
+                        value = customerName,
+                        onValueChange = { customerName = it },
+                        placeholder = "Umum",
+                        leadingIcon = Icons.Rounded.Person,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    modifier = Modifier.weight(1f),
-                    label = { Text("Catatan", fontSize = 11.sp, color = WarmCream.copy(alpha = 0.65f)) },
-                    placeholder = { Text("Opsional", fontSize = 12.sp, color = WarmCream.copy(alpha = 0.35f)) },
-                    leadingIcon = {
-                        Icon(imageVector = Icons.AutoMirrored.Rounded.Notes, contentDescription = null, tint = WarmCream.copy(alpha = 0.65f), modifier = Modifier.size(16.dp))
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WarmCream,
-                        unfocusedTextColor = WarmCream,
-                        focusedBorderColor = CrimsonRed,
-                        unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                        cursorColor = CrimsonRed
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Catatan (Opsional)",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    SheetFocusTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        placeholder = "Catatan...",
+                        leadingIcon = Icons.AutoMirrored.Rounded.Notes,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // ================= 3. METODE PEMBAYARAN (GLASS SEGMENTED PILL) =================
+            // ================= 3. METODE PEMBAYARAN (SLIDING PILL) =================
             Text(
                 text = "Metode Pembayaran",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = WarmCream
+                color = TextPrimary
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(WarmCream.copy(alpha = 0.06f))
-                    .border(1.dp, WarmCream.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                PAYMENT_METHODS.forEach { method ->
-                    val isSelected = method == selectedPaymentMethod
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) WarmCream else androidx.compose.ui.graphics.Color.Transparent)
-                            .clickable { selectedPaymentMethod = method }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = method,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) DarkNavyBackground else WarmCream
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ================= 4. INPUT UANG BAYAR & KEMBALIAN =================
-            if (isCash) {
-                Text(
-                    text = "Uang Diterima (Tunai)",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = WarmCream
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-
-                OutlinedTextField(
-                    value = cashPaidText,
-                    onValueChange = { cashPaidText = it.filter { ch -> ch.isDigit() } },
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = {
-                        Icon(imageVector = Icons.Rounded.Payments, contentDescription = null, tint = WarmCream.copy(alpha = 0.65f), modifier = Modifier.size(18.dp))
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    visualTransformation = com.example.finalproject.utils.ThousandSeparatorVisualTransformation(),
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WarmCream,
-                        unfocusedTextColor = WarmCream,
-                        focusedBorderColor = CrimsonRed,
-                        unfocusedBorderColor = WarmCream.copy(alpha = 0.18f),
-                        cursorColor = CrimsonRed
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // 3 Chip Cepat Uang Tunai
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    QuickCashChip(
-                        label = "Uang Pas",
-                        modifier = Modifier.weight(1f),
-                        onClick = { cashPaidText = totalAmount.toLong().toString() }
-                    )
-                    QuickCashChip(
-                        label = "+50.000",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            val current = cashPaidText.toLongOrNull() ?: 0L
-                            cashPaidText = (current + 50000L).toString()
-                        }
-                    )
-                    QuickCashChip(
-                        label = "+100.000",
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            val current = cashPaidText.toLongOrNull() ?: 0L
-                            cashPaidText = (current + 100000L).toString()
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-            }
-
-            // Ringkasan Pembayaran & Kembalian
+            val selectedMethodIndex = PAYMENT_METHODS.indexOf(selectedPaymentMethod).coerceAtLeast(0)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(48.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(WarmCream.copy(alpha = 0.06f))
-                    .border(1.dp, WarmCream.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
-                    .padding(14.dp)
+                    .background(FrostedGlassFill)
+                    .border(1.dp, FrostedBorderBottom, RoundedCornerShape(16.dp))
+                    .padding(4.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val tabWidth = maxWidth / PAYMENT_METHODS.size
+                    val indicatorOffset by animateDpAsState(
+                        targetValue = tabWidth * selectedMethodIndex,
+                        animationSpec = spring(
+                            dampingRatio = 0.78f,
+                            stiffness = Spring.StiffnessMediumLow
+                        ),
+                        label = "paymentPillOffset"
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .offset(x = indicatorOffset)
+                            .width(tabWidth)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
+                    )
+
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        PAYMENT_METHODS.forEach { method ->
+                            val isSelected = method == selectedPaymentMethod
+                            val labelColor by animateColorAsState(
+                                targetValue = if (isSelected) TextPrimary else TextSecondary,
+                                animationSpec = tween(180),
+                                label = "paymentMethodColor_$method"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { selectedPaymentMethod = method }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = method,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = labelColor
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // ================= 4. INPUT UANG BAYAR (ANIMATED VISIBILITY) & KEMBALIAN =================
+            AnimatedVisibility(
+                visible = isCash,
+                enter = expandVertically(tween(240)) + fadeIn(tween(220)),
+                exit = shrinkVertically(tween(200)) + fadeOut(tween(160))
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Uang Diterima (Tunai)",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    SheetFocusTextField(
+                        value = cashPaidText,
+                        onValueChange = { cashPaidText = it.filter { ch -> ch.isDigit() } },
+                        placeholder = "0",
+                        leadingIcon = Icons.Rounded.Payments,
+                        leadingTintFocused = SunsetPeach,
+                        leadingTintUnfocused = SunsetPeach,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        visualTransformation = ThousandSeparatorVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickCashChip(
+                            label = "Uang Pas",
+                            modifier = Modifier.weight(1f),
+                            onClick = { cashPaidText = totalAmount.toLong().toString() }
+                        )
+                        QuickCashChip(
+                            label = "+50.000",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                val current = cashPaidText.toLongOrNull() ?: 0L
+                                cashPaidText = (current + 50000L).toString()
+                            }
+                        )
+                        QuickCashChip(
+                            label = "+100.000",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                val current = cashPaidText.toLongOrNull() ?: 0L
+                                cashPaidText = (current + 100000L).toString()
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+
+            // Ringkasan Pembayaran & Kembalian
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Total Tagihan", fontSize = 13.sp, color = WarmCream.copy(alpha = 0.70f))
-                        Text(formatRupiah(totalAmount), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WarmCream)
+                        Text("Total Tagihan", fontSize = 13.sp, color = TextSecondary)
+                        Text(
+                            text = formatRupiah(animatedTotal.toDouble()),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Uang Bayar", fontSize = 13.sp, color = WarmCream.copy(alpha = 0.70f))
-                        Text(formatRupiah(finalAmountPaid), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WarmCream)
+                        Text("Uang Bayar", fontSize = 13.sp, color = TextSecondary)
+                        Text(
+                            text = formatRupiah(animatedPaid.toDouble()),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
                     }
 
-                    HorizontalDivider(color = WarmCream.copy(alpha = 0.10f), modifier = Modifier.padding(vertical = 4.dp))
+                    HorizontalDivider(
+                        color = Color.White.copy(alpha = 0.08f),
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -494,67 +590,120 @@ fun CartCheckoutBottomSheet(
                             text = if (change >= 0) "Kembalian" else "Kurang",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Text(
-                            text = if (change >= 0) formatRupiah(change) else "- ${formatRupiah(-change)}",
+                            text = if (change >= 0) {
+                                formatRupiah(animatedChangeAbs.toDouble())
+                            } else {
+                                "- ${formatRupiah(animatedChangeAbs.toDouble())}"
+                            },
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (change >= 0) SuccessEmerald else ErrorBrightRed
+                            color = changeColor
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
-            // ================= 5. TOMBOL PROSES TRANSAKSI =================
-            Button(
+            // ================= 5. TOMBOL PROSES TRANSAKSI (SHIMMER CTA) =================
+            ShimmerCtaButton(
+                text = "Proses Transaksi (${formatRupiah(totalAmount)})",
+                loadingText = "Memproses Transaksi Kasir...",
+                isLoading = isSubmitting,
+                enabled = isPaymentValid && !isSubmitting,
+                icon = Icons.Rounded.CheckCircle,
                 onClick = {
                     onCheckout(
-                        customerName.trim(),
+                        customerName.trim().ifBlank { "Umum" },
                         selectedPaymentMethod,
                         finalAmountPaid,
                         if (change > 0) change else 0.0,
                         note.trim().ifBlank { null }
                     )
-                },
-                enabled = isPaymentValid && !isSubmitting,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CrimsonRed,
-                    contentColor = WarmCream,
-                    disabledContainerColor = CrimsonRed.copy(alpha = 0.35f),
-                    disabledContentColor = WarmCream.copy(alpha = 0.45f)
-                )
-            ) {
-                if (isSubmitting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = WarmCream,
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text("Memproses Transaksi Kasir...")
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(imageVector = Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(
-                            text = "Proses Transaksi (${formatRupiah(totalAmount)})",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 }
-            }
+            )
         }
     }
+}
+
+@Composable
+private fun SheetFocusTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    leadingIcon: ImageVector,
+    modifier: Modifier = Modifier,
+    leadingTintFocused: Color = SunsetPeach,
+    leadingTintUnfocused: Color = TextSecondary,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None
+) {
+    var isFocused by remember { mutableStateOf(false) }
+
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) SunsetPeach else FrostedBorderBottom,
+        animationSpec = tween(200),
+        label = "sheetFieldBorder"
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (isFocused) FrostedGlassFill else FrostedGlassFill.copy(alpha = 0.06f),
+        animationSpec = tween(200),
+        label = "sheetFieldContainer"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (isFocused) leadingTintFocused else leadingTintUnfocused,
+        animationSpec = tween(200),
+        label = "sheetFieldIconTint"
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (isFocused) 1.12f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "sheetFieldIconScale"
+    )
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.onFocusChanged { isFocused = it.isFocused },
+        placeholder = {
+            Text(
+                text = placeholder,
+                fontSize = 12.sp,
+                color = TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier
+                    .size(17.dp)
+                    .scale(iconScale)
+            )
+        },
+        shape = RoundedCornerShape(16.dp),
+        singleLine = true,
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = containerColor,
+            unfocusedContainerColor = containerColor,
+            focusedTextColor = TextPrimary,
+            unfocusedTextColor = TextPrimary,
+            focusedBorderColor = borderColor,
+            unfocusedBorderColor = borderColor,
+            cursorColor = SunsetCoral
+        )
+    )
 }
 
 @Composable
@@ -563,20 +712,21 @@ private fun QuickCashChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(WarmCream.copy(alpha = 0.08f))
-            .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 7.dp),
+            .bounceClick(pressScale = 0.94f, onClick = onClick)
+            .clip(shape)
+            .background(FrostedGlassFill)
+            .border(1.dp, FrostedBorderTop.copy(alpha = 0.35f), shape)
+            .padding(vertical = 9.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = WarmCream
+            color = TextPrimary
         )
     }
 }

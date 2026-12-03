@@ -1,5 +1,8 @@
 package com.example.finalproject.ui.screens.transaction
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,14 +31,12 @@ import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Checkroom
-import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -63,7 +64,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,14 +73,29 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.finalproject.data.model.Transaction
 import com.example.finalproject.ui.components.AmbientBackground
+import com.example.finalproject.ui.components.AnimatedSearchBar
+import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ScenicVariant
+import com.example.finalproject.ui.components.UixiqbalFilterChip
+import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.WearIqSnackbarHost
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
-import com.example.finalproject.ui.theme.DarkNavySurface
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.components.bounceClick
+import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassCard
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 import com.example.finalproject.utils.CurrencyFormatter.formatRupiah
 import com.example.finalproject.utils.DateFormatter
 
@@ -113,8 +128,9 @@ fun TransactionHistoryScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground),
-        containerColor = DarkNavyBackground,
+            .background(TwilightNavy),
+        containerColor = TwilightNavy,
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Box(
@@ -123,356 +139,283 @@ fun TransactionHistoryScreen(
                 .padding(innerPadding)
         ) {
             AmbientBackground {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
-                ) {
-                    // ================= TOP BAR =================
-                    Row(
+                Box(modifier = Modifier.fillMaxSize()) {
+                    UixiqbalScenicHeader(
+                        variant = ScenicVariant.MOONLIGHT,
+                        height = 240.dp,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
+
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .fillMaxSize()
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
                     ) {
+                        // ================= TOP BAR =================
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Kembali",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            Column {
-                                Text(
-                                    text = "Riwayat Transaksi",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = WarmCream
-                                )
-                                Text(
-                                    text = "Daftar struk & catatan penjualan toko",
-                                    fontSize = 12.sp,
-                                    color = WarmCream.copy(alpha = 0.65f)
-                                )
-                            }
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (isOwner) {
-                                Box(
-                                    modifier = Modifier
-                                        .height(42.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(CrimsonRed.copy(alpha = 0.16f))
-                                        .border(1.dp, CrimsonRed.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
-                                        .clickable(onClick = onNavigateToSalesReport)
-                                        .padding(horizontal = 12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.FileDownload,
-                                            contentDescription = "Ekspor CSV",
-                                            tint = CrimsonRed,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = "CSV",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = CrimsonRed
-                                        )
-                                    }
-                                }
-                            }
-
-                            IconButton(
-                                onClick = { viewModel.onIntent(TransactionHistoryIntent.Refresh) },
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "Refresh",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // ================= RINGKASAN METRIK OMZET BENTO CARD =================
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        DarkNavyContainerHigh.copy(alpha = 0.85f),
-                                        DarkNavySurface.copy(alpha = 0.70f)
-                                    )
-                                )
-                            )
-                            .border(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        WarmCream.copy(alpha = 0.22f),
-                                        Color.Transparent
-                                    )
-                                ),
-                                RoundedCornerShape(20.dp)
-                            )
-                            .padding(horizontal = 16.dp, vertical = 14.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
-                                        contentDescription = null,
-                                        tint = SuccessEmerald,
-                                        modifier = Modifier.size(15.dp)
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                GlassIconButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Kembali",
+                                    onClick = onBack
+                                )
+
+                                Column {
+                                    Text(
+                                        text = "Riwayat Transaksi",
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "Total Penjualan",
+                                        text = "Daftar struk & catatan penjualan toko",
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = WarmCream.copy(alpha = 0.70f)
+                                        color = TextSecondary
                                     )
                                 }
-
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                Text(
-                                    text = formatRupiah(uiState.totalRevenue),
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = WarmCream
-                                )
-
-                                Spacer(modifier = Modifier.height(2.dp))
-
-                                Text(
-                                    text = "${uiState.filteredTransactions.size} Transaksi Selesai • ${uiState.totalItemsCount} Pcs Busana",
-                                    fontSize = 11.sp,
-                                    color = WarmCream.copy(alpha = 0.60f)
-                                )
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(CircleShape)
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), CircleShape),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
-                                    contentDescription = null,
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(24.dp)
+                                if (isOwner) {
+                                    Box(
+                                        modifier = Modifier
+                                            .height(44.dp)
+                                            .bounceClick(pressScale = 0.94f, onClick = onNavigateToSalesReport)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(SkyAzure.copy(alpha = 0.16f))
+                                            .border(1.dp, SkyAzure.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+                                            .padding(horizontal = 14.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.FileDownload,
+                                                contentDescription = "Ekspor CSV",
+                                                tint = SkyAzure,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = "CSV",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = SkyAzure
+                                            )
+                                        }
+                                    }
+                                }
+
+                                GlassIconButton(
+                                    icon = Icons.Rounded.Refresh,
+                                    contentDescription = "Refresh",
+                                    onClick = { viewModel.onIntent(TransactionHistoryIntent.Refresh) }
                                 )
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                        // ================= RINGKASAN METRIK OMZET BENTO CARD =================
+                        val animatedRevenue by animateFloatAsState(
+                            targetValue = uiState.totalRevenue.toFloat(),
+                            animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+                            label = "historyRevenueCountUp"
+                        )
 
-                    // ================= GLASS SEARCH BAR =================
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = uiState.searchQuery,
-                            onValueChange = { viewModel.onIntent(TransactionHistoryIntent.Search(it)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {
-                                Text(
-                                    text = "Cari nomor invoice atau pelanggan...",
-                                    fontSize = 13.sp,
-                                    color = WarmCream.copy(alpha = 0.40f)
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = "Cari",
-                                    tint = WarmCream.copy(alpha = 0.65f),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            trailingIcon = {
-                                if (uiState.searchQuery.isNotBlank()) {
-                                    IconButton(onClick = { viewModel.onIntent(TransactionHistoryIntent.Search("")) }) {
+                        GlassCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            shape = RoundedCornerShape(22.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Clear,
-                                            contentDescription = "Hapus Pencarian",
-                                            tint = WarmCream.copy(alpha = 0.70f),
-                                            modifier = Modifier.size(18.dp)
+                                            imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
+                                            contentDescription = null,
+                                            tint = SageMint,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = "Total Penjualan",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = TextSecondary
                                         )
                                     }
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    Text(
+                                        text = formatRupiah(animatedRevenue.toDouble()),
+                                        fontSize = 24.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = TextPrimary
+                                    )
+
+                                    Spacer(modifier = Modifier.height(4.dp))
+
+                                    Text(
+                                        text = "${uiState.filteredTransactions.size} Transaksi Selesai • ${uiState.totalItemsCount} Pcs Busana",
+                                        fontSize = 11.sp,
+                                        color = TextMuted
+                                    )
                                 }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = WarmCream.copy(alpha = 0.08f),
-                                unfocusedContainerColor = WarmCream.copy(alpha = 0.05f),
-                                focusedBorderColor = CrimsonRed,
-                                unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                                focusedTextColor = WarmCream,
-                                unfocusedTextColor = WarmCream,
-                                cursorColor = CrimsonRed
-                            )
-                        )
-                    }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // ================= FILTER METODE BAYAR TABS =================
-                    val paymentMethods = listOf("SEMUA", "TUNAI", "QRIS", "DEBIT")
-                    LazyRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        items(paymentMethods) { method ->
-                            val isSelected = uiState.selectedPaymentMethod.equals(method, ignoreCase = true)
-                            val label = when (method) {
-                                "SEMUA" -> "Semua Metode"
-                                else -> method
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(
-                                        if (isSelected) CrimsonRed
-                                        else WarmCream.copy(alpha = 0.06f)
-                                    )
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) CrimsonRed
-                                        else WarmCream.copy(alpha = 0.15f),
-                                        RoundedCornerShape(12.dp)
-                                    )
-                                    .clickable {
-                                        viewModel.onIntent(TransactionHistoryIntent.SelectPaymentFilter(method))
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 7.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = label,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) WarmCream else WarmCream.copy(alpha = 0.75f)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // ================= DAFTAR TRANSAKSI (LAZY COLUMN) =================
-                    when {
-                        uiState.isLoading && uiState.transactions.isEmpty() -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = CrimsonRed)
-                            }
-                        }
-
-                        uiState.filteredTransactions.isEmpty() -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(32.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(SageMint.copy(alpha = 0.16f))
+                                        .border(1.dp, SageMint.copy(alpha = 0.35f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
                                         contentDescription = null,
-                                        tint = WarmCream.copy(alpha = 0.40f),
-                                        modifier = Modifier.size(48.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = "Belum Ada Transaksi",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp,
-                                        color = WarmCream
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = if (uiState.searchQuery.isNotBlank() || uiState.selectedPaymentMethod != "SEMUA")
-                                            "Tidak ada transaksi yang cocok dengan filter."
-                                        else
-                                            "Transaksi yang diproses di kasir akan muncul di sini.",
-                                        fontSize = 12.sp,
-                                        color = WarmCream.copy(alpha = 0.60f)
+                                        tint = SageMint,
+                                        modifier = Modifier.size(24.dp)
                                     )
                                 }
                             }
                         }
 
-                        else -> {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 24.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(uiState.filteredTransactions, key = { it.id }) { tx ->
-                                    TransactionHistoryCard(
-                                        transaction = tx,
-                                        isOwner = isOwner,
-                                        onCardClick = { onSelectTransaction(tx) },
-                                        onEdit = { viewModel.onIntent(TransactionHistoryIntent.OpenEdit(tx)) },
-                                        onDelete = { transactionToDelete = tx }
-                                    )
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // ================= ANIMATED GLASS SEARCH BAR =================
+                        AnimatedSearchBar(
+                            query = uiState.searchQuery,
+                            onQueryChange = { viewModel.onIntent(TransactionHistoryIntent.Search(it)) },
+                            placeholder = "Cari nomor invoice atau pelanggan...",
+                            focusAccentColor = SkyAzure,
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // ================= FILTER METODE BAYAR TABS =================
+                        val paymentMethods = listOf("SEMUA", "TUNAI", "QRIS", "DEBIT")
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            items(paymentMethods) { method ->
+                                val isSelected = uiState.selectedPaymentMethod.equals(method, ignoreCase = true)
+                                val label = when (method) {
+                                    "SEMUA" -> "Semua Metode"
+                                    else -> method
+                                }
+                                UixiqbalFilterChip(
+                                    label = label,
+                                    selected = isSelected,
+                                    onClick = {
+                                        viewModel.onIntent(TransactionHistoryIntent.SelectPaymentFilter(method))
+                                    },
+                                    accentColor = SunsetCoral
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // ================= DAFTAR TRANSAKSI (LAZY COLUMN) =================
+                        when {
+                            uiState.isLoading && uiState.transactions.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = SunsetCoral)
+                                }
+                            }
+
+                            uiState.filteredTransactions.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(22.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(28.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                                contentDescription = null,
+                                                tint = TextMuted,
+                                                modifier = Modifier.size(48.dp)
+                                            )
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Text(
+                                                text = "Belum Ada Transaksi",
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 16.sp,
+                                                color = TextPrimary
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = if (uiState.searchQuery.isNotBlank() || uiState.selectedPaymentMethod != "SEMUA")
+                                                    "Tidak ada transaksi yang cocok dengan filter."
+                                                else
+                                                    "Transaksi yang diproses di kasir akan muncul di sini.",
+                                                fontSize = 12.sp,
+                                                color = TextSecondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 32.dp),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    items(uiState.filteredTransactions, key = { it.id }) { tx ->
+                                        TransactionHistoryCard(
+                                            transaction = tx,
+                                            isOwner = isOwner,
+                                            onCardClick = { onSelectTransaction(tx) },
+                                            onEdit = { viewModel.onIntent(TransactionHistoryIntent.OpenEdit(tx)) },
+                                            onDelete = { transactionToDelete = tx }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -489,49 +432,51 @@ fun TransactionHistoryScreen(
 
         AlertDialog(
             onDismissRequest = { viewModel.onIntent(TransactionHistoryIntent.CloseEdit) },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Text(
                     text = "Edit Data Transaksi",
                     fontWeight = FontWeight.Bold,
-                    color = WarmCream,
+                    color = TextPrimary,
                     fontSize = 16.sp
                 )
             },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = editCustomer,
                         onValueChange = { editCustomer = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Nama Pelanggan", color = WarmCream.copy(alpha = 0.70f)) },
-                        shape = RoundedCornerShape(12.dp),
+                        label = { Text("Nama Pelanggan", color = TextSecondary) },
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmCream,
-                            unfocusedTextColor = WarmCream,
-                            focusedBorderColor = CrimsonRed,
-                            unfocusedBorderColor = WarmCream.copy(alpha = 0.20f),
-                            cursorColor = CrimsonRed
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = SkyAzure,
+                            unfocusedBorderColor = FrostedBorderBottom,
+                            focusedContainerColor = FrostedGlassFill,
+                            unfocusedContainerColor = FrostedGlassFill,
+                            cursorColor = SunsetCoral
                         )
                     )
-
-                    Spacer(modifier = Modifier.height(10.dp))
 
                     OutlinedTextField(
                         value = editNote,
                         onValueChange = { editNote = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Catatan Transaksi", color = WarmCream.copy(alpha = 0.70f)) },
-                        shape = RoundedCornerShape(12.dp),
+                        label = { Text("Catatan Transaksi", color = TextSecondary) },
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmCream,
-                            unfocusedTextColor = WarmCream,
-                            focusedBorderColor = CrimsonRed,
-                            unfocusedBorderColor = WarmCream.copy(alpha = 0.20f),
-                            cursorColor = CrimsonRed
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = SkyAzure,
+                            unfocusedBorderColor = FrostedBorderBottom,
+                            focusedContainerColor = FrostedGlassFill,
+                            unfocusedContainerColor = FrostedGlassFill,
+                            cursorColor = SunsetCoral
                         )
                     )
                 }
@@ -547,15 +492,15 @@ fun TransactionHistoryScreen(
                             )
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = CrimsonRed, contentColor = WarmCream),
-                    shape = RoundedCornerShape(10.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = SunsetCoral, contentColor = TextPrimary),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Perbarui")
+                    Text("Perbarui", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.onIntent(TransactionHistoryIntent.CloseEdit) }) {
-                    Text("Batal", color = WarmCream.copy(alpha = 0.70f))
+                    Text("Batal", color = TextSecondary)
                 }
             }
         )
@@ -565,20 +510,20 @@ fun TransactionHistoryScreen(
     if (transactionToDelete != null) {
         AlertDialog(
             onDismissRequest = { transactionToDelete = null },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(imageVector = Icons.Rounded.WarningAmber, contentDescription = null, tint = ErrorBrightRed, modifier = Modifier.size(20.dp))
-                    Text("Batalkan Transaksi?", fontWeight = FontWeight.Bold, color = WarmCream, fontSize = 16.sp)
+                    Icon(imageVector = Icons.Rounded.WarningAmber, contentDescription = null, tint = CoralRose, modifier = Modifier.size(20.dp))
+                    Text("Batalkan Transaksi?", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp)
                 }
             },
             text = {
                 Text(
                     text = "Apakah Anda yakin ingin membatalkan transaksi ${transactionToDelete?.invoiceNumber}? Seluruh ${transactionToDelete?.items?.sumOf { it.quantity } ?: 0} pcs pakaian akan otomatis dikembalikan ke stok katalog.",
-                    color = WarmCream.copy(alpha = 0.85f),
+                    color = TextSecondary,
                     fontSize = 13.sp,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
@@ -587,24 +532,21 @@ fun TransactionHistoryScreen(
                         transactionToDelete?.let { viewModel.onIntent(TransactionHistoryIntent.DeleteTransaction(it.id)) }
                         transactionToDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ErrorBrightRed, contentColor = WarmCream),
-                    shape = RoundedCornerShape(10.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = CoralRose, contentColor = TextPrimary),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text("Batalkan & Kembalikan Stok")
+                    Text("Batalkan & Kembalikan Stok", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { transactionToDelete = null }) {
-                    Text("Tutup", color = WarmCream.copy(alpha = 0.70f))
+                    Text("Tutup", color = TextSecondary)
                 }
             }
         )
     }
 }
 
-/**
- * Kartu Riwayat Transaksi Glassmorphism Elegan
- */
 @Composable
 private fun TransactionHistoryCard(
     transaction: Transaction,
@@ -615,81 +557,63 @@ private fun TransactionHistoryCard(
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
 
-    // Warna & Border Badge Metode Pembayaran Semantik
     val (badgeBg, badgeBorder, badgeTextColor) = when (transaction.paymentMethod.uppercase()) {
         "TUNAI" -> Triple(
-            SuccessEmerald.copy(alpha = 0.15f),
-            SuccessEmerald.copy(alpha = 0.35f),
-            SuccessEmerald
+            SageMint.copy(alpha = 0.16f),
+            SageMint.copy(alpha = 0.38f),
+            SageMint
         )
         "QRIS" -> Triple(
-            Color(0xFF38BDF8).copy(alpha = 0.15f),
-            Color(0xFF38BDF8).copy(alpha = 0.35f),
-            Color(0xFF38BDF8)
+            SkyAzure.copy(alpha = 0.16f),
+            SkyAzure.copy(alpha = 0.38f),
+            SkyAzure
         )
         "DEBIT" -> Triple(
-            Color(0xFFFBBF24).copy(alpha = 0.15f),
-            Color(0xFFFBBF24).copy(alpha = 0.35f),
-            Color(0xFFFBBF24)
+            AmberGold.copy(alpha = 0.16f),
+            AmberGold.copy(alpha = 0.38f),
+            AmberGold
         )
         else -> Triple(
-            WarmCream.copy(alpha = 0.10f),
-            WarmCream.copy(alpha = 0.20f),
-            WarmCream
+            FrostedGlassFill,
+            FrostedBorderBottom,
+            TextPrimary
         )
     }
 
-    Box(
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(WarmCream.copy(alpha = 0.06f))
-            .border(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(
-                        WarmCream.copy(alpha = 0.20f),
-                        Color.Transparent
-                    )
-                ),
-                RoundedCornerShape(20.dp)
-            )
-            .clickable(onClick = onCardClick)
-            .padding(16.dp)
+            .clickable(onClick = onCardClick),
+        shape = RoundedCornerShape(22.dp)
     ) {
-        Column {
-            // ================= HEADER KARTU: INVOICE, TANGGAL & STATUS METODE =================
+        Column(modifier = Modifier.padding(18.dp)) {
+            // ================= HEADER KARTU =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(FrostedGlassFill)
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(WarmCream.copy(alpha = 0.10f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = transaction.invoiceNumber,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = WarmCream
-                            )
-                        }
+                        Text(
+                            text = transaction.invoiceNumber,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(5.dp))
 
                     Text(
                         text = DateFormatter.formatIsoToIndonesian(transaction.createdAt),
                         fontSize = 11.sp,
-                        color = WarmCream.copy(alpha = 0.55f)
+                        color = TextMuted
                     )
                 }
 
@@ -697,13 +621,12 @@ private fun TransactionHistoryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Badge Metode Bayar
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(badgeBg)
-                            .border(1.dp, badgeBorder, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .border(1.dp, badgeBorder, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
                         Text(
                             text = transaction.paymentMethod.uppercase(),
@@ -713,19 +636,18 @@ private fun TransactionHistoryCard(
                         )
                     }
 
-                    // Menu Opsi Lainnya (MoreVert)
                     Box {
                         IconButton(
                             onClick = { isMenuOpen = true },
                             modifier = Modifier
                                 .size(34.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(WarmCream.copy(alpha = 0.08f))
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(FrostedGlassFill)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.MoreVert,
                                 contentDescription = "Menu Aksi",
-                                tint = WarmCream,
+                                tint = TextPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -734,16 +656,16 @@ private fun TransactionHistoryCard(
                             expanded = isMenuOpen,
                             onDismissRequest = { isMenuOpen = false },
                             modifier = Modifier
-                                .background(DarkNavySurface)
-                                .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
+                                .background(TwilightSurface)
+                                .border(1.dp, FrostedBorderTop, RoundedCornerShape(14.dp))
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Lihat Struk Digital", color = WarmCream, fontSize = 13.sp) },
+                                text = { Text("Lihat Struk Digital", color = TextPrimary, fontSize = 13.sp) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
                                         contentDescription = null,
-                                        tint = WarmCream,
+                                        tint = TextPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
@@ -754,12 +676,12 @@ private fun TransactionHistoryCard(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Edit Catatan / Pelanggan", color = WarmCream, fontSize = 13.sp) },
+                                text = { Text("Edit Catatan / Pelanggan", color = TextPrimary, fontSize = 13.sp) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
                                         contentDescription = null,
-                                        tint = WarmCream,
+                                        tint = TextPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
@@ -771,12 +693,12 @@ private fun TransactionHistoryCard(
 
                             if (isOwner) {
                                 DropdownMenuItem(
-                                    text = { Text("Batalkan Transaksi", color = ErrorBrightRed, fontSize = 13.sp) },
+                                    text = { Text("Batalkan Transaksi", color = CoralRose, fontSize = 13.sp) },
                                     leadingIcon = {
                                         Icon(
                                             imageVector = Icons.Rounded.Delete,
                                             contentDescription = null,
-                                            tint = ErrorBrightRed,
+                                            tint = CoralRose,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     },
@@ -791,7 +713,7 @@ private fun TransactionHistoryCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // ================= INFO PELANGGAN & KASIR =================
             Row(
@@ -801,42 +723,42 @@ private fun TransactionHistoryCard(
                 Icon(
                     imageVector = Icons.Rounded.Person,
                     contentDescription = null,
-                    tint = WarmCream.copy(alpha = 0.65f),
+                    tint = TextSecondary,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
                     text = transaction.customerName ?: "Pelanggan Umum",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = WarmCream.copy(alpha = 0.85f)
+                    color = TextPrimary
                 )
 
                 if (!transaction.cashierName.isNullOrBlank()) {
                     Text(
                         text = "•",
                         fontSize = 12.sp,
-                        color = WarmCream.copy(alpha = 0.40f)
+                        color = TextMuted
                     )
                     Text(
                         text = "Kasir: ${transaction.cashierName}",
                         fontSize = 11.sp,
-                        color = WarmCream.copy(alpha = 0.60f)
+                        color = TextMuted
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // ================= RINCIAN ITEM BUSANA (CONTAINER KACA) =================
+            // ================= RINCIAN ITEM BUSANA =================
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(DarkNavyContainerHigh.copy(alpha = 0.45f))
-                    .border(1.dp, WarmCream.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 9.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(FrostedGlassCard)
+                    .border(1.dp, FrostedBorderBottom, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (transaction.items.isNotEmpty()) {
                         transaction.items.take(2).forEach { item ->
                             Row(
@@ -852,13 +774,13 @@ private fun TransactionHistoryCard(
                                     Icon(
                                         imageVector = Icons.Rounded.Checkroom,
                                         contentDescription = null,
-                                        tint = WarmCream.copy(alpha = 0.50f),
+                                        tint = TextMuted,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
                                         text = "${item.quantity}x ${item.productName}",
                                         fontSize = 12.sp,
-                                        color = WarmCream.copy(alpha = 0.90f),
+                                        color = TextPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -867,7 +789,7 @@ private fun TransactionHistoryCard(
                                 Text(
                                     text = formatRupiah(item.subtotal),
                                     fontSize = 11.sp,
-                                    color = WarmCream.copy(alpha = 0.65f)
+                                    color = TextSecondary
                                 )
                             }
                         }
@@ -877,7 +799,7 @@ private fun TransactionHistoryCard(
                                 text = "+ ${transaction.items.size - 2} varian pakaian lainnya...",
                                 fontSize = 11.sp,
                                 fontStyle = FontStyle.Italic,
-                                color = WarmCream.copy(alpha = 0.55f),
+                                color = TextMuted,
                                 modifier = Modifier.padding(start = 19.dp)
                             )
                         }
@@ -885,15 +807,14 @@ private fun TransactionHistoryCard(
                         Text(
                             text = "Rincian varian pakaian tercatat",
                             fontSize = 11.sp,
-                            color = WarmCream.copy(alpha = 0.55f)
+                            color = TextMuted
                         )
                     }
                 }
             }
 
-            // Catatan transaksi jika ada
             if (!transaction.note.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -901,30 +822,30 @@ private fun TransactionHistoryCard(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
                         contentDescription = null,
-                        tint = WarmCream.copy(alpha = 0.50f),
+                        tint = TextMuted,
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
                         text = "\"${transaction.note}\"",
                         fontSize = 11.sp,
                         fontStyle = FontStyle.Italic,
-                        color = WarmCream.copy(alpha = 0.70f),
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             HorizontalDivider(
-                color = WarmCream.copy(alpha = 0.10f),
+                color = FrostedBorderBottom,
                 thickness = 1.dp
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // ================= FOOTER KARTU: TOTAL BELANJA & TOMBOL STRUK =================
+            // ================= FOOTER KARTU =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -933,45 +854,43 @@ private fun TransactionHistoryCard(
                 Column {
                     Text(
                         text = "Total Penjualan",
-                        fontSize = 10.sp,
-                        color = WarmCream.copy(alpha = 0.55f)
+                        fontSize = 11.sp,
+                        color = TextMuted
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = formatRupiah(transaction.totalAmount),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
 
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(WarmCream.copy(alpha = 0.10f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(FrostedGlassFill)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
                                 text = "${transaction.items.sumOf { it.quantity }} Pcs",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = WarmCream.copy(alpha = 0.85f)
+                                color = TextSecondary
                             )
                         }
                     }
                 }
 
-                // Tombol "Lihat Struk" Lega & Jelas
                 Box(
                     modifier = Modifier
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(CrimsonRed.copy(alpha = 0.18f))
-                        .border(1.dp, CrimsonRed.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
-                        .clickable(onClick = onCardClick)
-                        .padding(horizontal = 14.dp),
+                        .bounceClick(pressScale = 0.94f, onClick = onCardClick)
+                        .clip(RoundedCornerShape(50))
+                        .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
@@ -981,14 +900,14 @@ private fun TransactionHistoryCard(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
                             contentDescription = null,
-                            tint = CrimsonRed,
+                            tint = TextPrimary,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
                             text = "Lihat Struk",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = CrimsonRed
+                            color = TextPrimary
                         )
                     }
                 }
