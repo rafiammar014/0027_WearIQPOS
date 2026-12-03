@@ -63,16 +63,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.finalproject.data.model.LocalCsvReportFile
 import com.example.finalproject.ui.components.AmbientBackground
 import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ScenicVariant
+import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.UixiqbalFilterChip
+import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.WearIqSnackbarHost
 import com.example.finalproject.ui.screens.report.components.CsvTableViewerSheet
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
+import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.MutedCream
-import com.example.finalproject.ui.theme.SoftCream
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -113,8 +120,8 @@ fun SalesReportScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground),
-        containerColor = DarkNavyBackground,
+            .background(TwilightNavy),
+        containerColor = TwilightNavy,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -124,362 +131,318 @@ fun SalesReportScreen(
                 .padding(innerPadding)
         ) {
             AmbientBackground {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
-                ) {
-                    // ================= 1. TOP BAR =================
-                    Row(
+                Box(modifier = Modifier.fillMaxSize()) {
+                    UixiqbalScenicHeader(
+                        variant = ScenicVariant.MOONLIGHT,
+                        height = 240.dp,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
+
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .fillMaxSize()
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
                     ) {
+                        // ================= 1. TOP BAR =================
                         Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Kembali",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            Column {
-                                Text(
-                                    text = "Arsip Laporan Lokal (CSV)",
-                                    fontSize = 19.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = WarmCream,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "Ekspor & baca tabel penjualan internal",
-                                    fontSize = 12.sp,
-                                    color = SoftCream.copy(alpha = 0.70f)
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = { viewModel.loadSavedReports() },
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(WarmCream.copy(alpha = 0.08f))
-                                .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Muat Ulang Arsip",
-                                tint = WarmCream,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    // ================= 2. ERROR BANNER (JIKA ADA) =================
-                    AnimatedVisibility(visible = uiState.errorMessage != null) {
-                        uiState.errorMessage?.let { errText ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 6.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(DeepRedContainer.copy(alpha = 0.75f))
-                                    .border(1.dp, ErrorBrightRed.copy(alpha = 0.50f), RoundedCornerShape(14.dp))
-                                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = errText,
-                                        color = WarmCream,
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    IconButton(
-                                        onClick = { viewModel.clearError() },
-                                        modifier = Modifier.size(28.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Tutup Error",
-                                            tint = WarmCream,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // ================= 3. PANEL EKSPOR LAPORAN BARU (GLASSCARD) =================
-                    GlassCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        shape = RoundedCornerShape(22.dp)
-                    ) {
-                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(18.dp)
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
+                                modifier = Modifier.weight(1f),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(CrimsonRed.copy(alpha = 0.16f))
-                                        .border(1.dp, CrimsonRed.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Assessment,
-                                        contentDescription = null,
-                                        tint = CrimsonRed,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                GlassIconButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Kembali",
+                                    onClick = onBack
+                                )
 
                                 Column {
                                     Text(
-                                        text = "Ekspor Laporan Penjualan",
-                                        fontSize = 15.sp,
+                                        text = "Arsip Laporan Lokal (CSV)",
+                                        fontSize = 19.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = WarmCream
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "Pilih periode lalu simpan ke arsip CSV perangkat",
-                                        fontSize = 11.sp,
-                                        color = SoftCream.copy(alpha = 0.75f)
+                                        text = "Ekspor & baca tabel penjualan internal",
+                                        fontSize = 12.sp,
+                                        color = TextSecondary
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(14.dp))
+                            GlassIconButton(
+                                icon = Icons.Rounded.Refresh,
+                                contentDescription = "Muat Ulang Arsip",
+                                onClick = { viewModel.loadSavedReports() }
+                            )
+                        }
 
-                            // Chips Periode
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                items(PERIOD_OPTIONS) { (code, label) ->
-                                    val isSelected = uiState.selectedPeriod == code
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(
-                                                if (isSelected) CrimsonRed
-                                                else WarmCream.copy(alpha = 0.07f)
-                                            )
-                                            .border(
-                                                width = 1.dp,
-                                                color = if (isSelected) CrimsonRed else WarmCream.copy(alpha = 0.16f),
-                                                shape = RoundedCornerShape(12.dp)
-                                            )
-                                            .clickable(enabled = !uiState.isExporting) {
-                                                viewModel.selectPeriod(code)
-                                            }
-                                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                                        contentAlignment = Alignment.Center
+                        // ================= 2. ERROR BANNER (JIKA ADA) =================
+                        AnimatedVisibility(visible = uiState.errorMessage != null) {
+                            uiState.errorMessage?.let { errText ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(DeepRedContainer.copy(alpha = 0.75f))
+                                        .border(1.dp, CoralRose.copy(alpha = 0.50f), RoundedCornerShape(16.dp))
+                                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = label,
+                                            text = errText,
+                                            color = TextPrimary,
                                             fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) WarmCream else SoftCream
+                                            lineHeight = 16.sp,
+                                            modifier = Modifier.weight(1f)
                                         )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            val buttonContainerColor = if (uiState.isExporting) {
-                                DeepRedContainer
-                            } else {
-                                CrimsonRed
-                            }
-
-                            Button(
-                                onClick = { viewModel.exportSalesReport(uiState.selectedPeriod) },
-                                enabled = !uiState.isExporting,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = buttonContainerColor,
-                                    contentColor = WarmCream,
-                                    disabledContainerColor = DeepRedContainer,
-                                    disabledContentColor = WarmCream.copy(alpha = 0.85f)
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                            ) {
-                                if (uiState.isExporting) {
-                                    CircularProgressIndicator(
-                                        color = WarmCream,
-                                        strokeWidth = 2.dp,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Mengekspor Laporan CSV...",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Rounded.FileDownload,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(19.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Ekspor Laporan CSV",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // ================= 4. HEADER DAFTAR ARSIP LOKAL =================
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Berkas CSV Tersimpan",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = WarmCream
-                        )
-                        Text(
-                            text = "${uiState.savedReports.size} file",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SoftCream.copy(alpha = 0.70f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // ================= 5. DAFTAR ARSIP FILE CSV LOKAL =================
-                    when {
-                        uiState.isLoadingFiles && uiState.savedReports.isEmpty() -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = CrimsonRed)
-                            }
-                        }
-
-                        uiState.savedReports.isEmpty() -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .padding(horizontal = 20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                GlassCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(20.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(28.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(54.dp)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(WarmCream.copy(alpha = 0.08f)),
-                                            contentAlignment = Alignment.Center
+                                        IconButton(
+                                            onClick = { viewModel.clearError() },
+                                            modifier = Modifier.size(28.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.FolderOpen,
-                                                contentDescription = null,
-                                                tint = SoftCream.copy(alpha = 0.75f),
-                                                modifier = Modifier.size(28.dp)
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = "Tutup Error",
+                                                tint = TextPrimary,
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
-                                        Spacer(modifier = Modifier.height(14.dp))
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // ================= 3. PANEL EKSPOR LAPORAN BARU (GLASSCARD) =================
+                        GlassCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            shape = RoundedCornerShape(22.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(SkyAzure.copy(alpha = 0.16f))
+                                            .border(1.dp, SkyAzure.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Assessment,
+                                            contentDescription = null,
+                                            tint = SkyAzure,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+
+                                    Column {
                                         Text(
-                                            text = "Belum Ada Arsip Laporan",
+                                            text = "Ekspor Laporan Penjualan",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = WarmCream
+                                            color = TextPrimary
                                         )
-                                        Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "Pilih periode di atas lalu tekan \"Ekspor Laporan CSV\" untuk menyimpan laporan ke perangkat.",
-                                            fontSize = 12.sp,
-                                            color = SoftCream.copy(alpha = 0.70f),
-                                            lineHeight = 18.sp
+                                            text = "Pilih periode lalu simpan ke arsip CSV perangkat",
+                                            fontSize = 11.sp,
+                                            color = TextSecondary
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    items(PERIOD_OPTIONS) { (code, label) ->
+                                        UixiqbalFilterChip(
+                                            label = label,
+                                            selected = uiState.selectedPeriod == code,
+                                            onClick = {
+                                                if (!uiState.isExporting) {
+                                                    viewModel.selectPeriod(code)
+                                                }
+                                            },
+                                            accentColor = SkyAzure
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(18.dp))
+
+                                SunsetPillButton(
+                                    onClick = { viewModel.exportSalesReport(uiState.selectedPeriod) },
+                                    enabled = !uiState.isExporting,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (uiState.isExporting) {
+                                        CircularProgressIndicator(
+                                            color = TextPrimary,
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = "Mengekspor Laporan CSV...",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.FileDownload,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "Ekspor Laporan CSV",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     }
                                 }
                             }
                         }
 
-                        else -> {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
-                                contentPadding = PaddingValues(
-                                    start = 20.dp,
-                                    end = 20.dp,
-                                    top = 2.dp,
-                                    bottom = 28.dp
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(uiState.savedReports, key = { it.filePath }) { reportFile ->
-                                    CsvArchiveFileCard(
-                                        file = reportFile,
-                                        isReading = uiState.isReadingFile,
-                                        onOpen = { viewModel.openReport(reportFile) },
-                                        onDelete = { fileToDelete = reportFile }
-                                    )
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // ================= 4. HEADER DAFTAR ARSIP LOKAL =================
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Berkas CSV Tersimpan",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = "${uiState.savedReports.size} file",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextSecondary
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // ================= 5. DAFTAR ARSIP FILE CSV LOKAL =================
+                        when {
+                            uiState.isLoadingFiles && uiState.savedReports.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = SunsetCoral)
+                                }
+                            }
+
+                            uiState.savedReports.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(22.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(28.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(56.dp)
+                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .background(FrostedGlassFill),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.FolderOpen,
+                                                    contentDescription = null,
+                                                    tint = TextSecondary,
+                                                    modifier = Modifier.size(28.dp)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Text(
+                                                text = "Belum Ada Arsip Laporan",
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextPrimary
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "Pilih periode di atas lalu tekan \"Ekspor Laporan CSV\" untuk menyimpan laporan ke perangkat.",
+                                                fontSize = 12.sp,
+                                                color = TextSecondary,
+                                                lineHeight = 18.sp
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    contentPadding = PaddingValues(
+                                        start = 20.dp,
+                                        end = 20.dp,
+                                        top = 2.dp,
+                                        bottom = 28.dp
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    items(uiState.savedReports, key = { it.filePath }) { reportFile ->
+                                        CsvArchiveFileCard(
+                                            file = reportFile,
+                                            isReading = uiState.isReadingFile,
+                                            onOpen = { viewModel.openReport(reportFile) },
+                                            onDelete = { fileToDelete = reportFile }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -501,8 +464,8 @@ fun SalesReportScreen(
     fileToDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { fileToDelete = null },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -511,13 +474,13 @@ fun SalesReportScreen(
                     Icon(
                         imageVector = Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = ErrorBrightRed,
+                        tint = CoralRose,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = "Hapus Arsip CSV?",
                         fontWeight = FontWeight.Bold,
-                        color = WarmCream,
+                        color = TextPrimary,
                         fontSize = 16.sp
                     )
                 }
@@ -525,9 +488,9 @@ fun SalesReportScreen(
             text = {
                 Text(
                     text = "Berkas lokal ${target.fileName} akan dihapus permanen dari penyimpanan perangkat. Data transaksi di server tetap aman.",
-                    color = SoftCream,
+                    color = TextSecondary,
                     fontSize = 13.sp,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
@@ -537,17 +500,17 @@ fun SalesReportScreen(
                         fileToDelete = null
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ErrorBrightRed,
-                        contentColor = WarmCream
+                        containerColor = CoralRose,
+                        contentColor = TextPrimary
                     ),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Text("Hapus File", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { fileToDelete = null }) {
-                    Text("Batal", color = SoftCream)
+                    Text("Batal", color = TextSecondary)
                 }
             }
         )
@@ -577,12 +540,12 @@ private fun CsvArchiveFileCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = !isReading, onClick = onOpen),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(22.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -596,16 +559,16 @@ private fun CsvArchiveFileCard(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(WarmCream.copy(alpha = 0.09f))
-                            .border(1.dp, WarmCream.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SkyAzure.copy(alpha = 0.16f))
+                            .border(1.dp, SkyAzure.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Description,
                             contentDescription = null,
-                            tint = WarmCream,
+                            tint = SkyAzure,
                             modifier = Modifier.size(21.dp)
                         )
                     }
@@ -613,9 +576,9 @@ private fun CsvArchiveFileCard(
                     Column {
                         Text(
                             text = file.fileName,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream,
+                            color = TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -623,14 +586,14 @@ private fun CsvArchiveFileCard(
                         Text(
                             text = formattedDate,
                             fontSize = 11.sp,
-                            color = SoftCream.copy(alpha = 0.70f)
+                            color = TextSecondary
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "${file.rowCount} baris transaksi • $formattedSize",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MutedCream
+                            color = TextMuted
                         )
                     }
                 }
@@ -638,28 +601,28 @@ private fun CsvArchiveFileCard(
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(ErrorBrightRed.copy(alpha = 0.12f))
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(CoralRose.copy(alpha = 0.14f))
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Delete,
                         contentDescription = "Hapus Arsip",
-                        tint = ErrorBrightRed,
+                        tint = CoralRose,
                         modifier = Modifier.size(18.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(CrimsonRed.copy(alpha = 0.15f))
-                    .border(1.dp, CrimsonRed.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .height(42.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(SkyAzure.copy(alpha = 0.16f))
+                    .border(1.dp, SkyAzure.copy(alpha = 0.38f), RoundedCornerShape(16.dp))
                     .clickable(enabled = !isReading, onClick = onOpen),
                 contentAlignment = Alignment.Center
             ) {
@@ -670,14 +633,14 @@ private fun CsvArchiveFileCard(
                     Icon(
                         imageVector = Icons.Rounded.TableChart,
                         contentDescription = null,
-                        tint = CrimsonRed,
+                        tint = SkyAzure,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = if (isReading) "Membaca Tabel..." else "Lihat Tabel",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = CrimsonRed
+                        color = SkyAzure
                     )
                 }
             }

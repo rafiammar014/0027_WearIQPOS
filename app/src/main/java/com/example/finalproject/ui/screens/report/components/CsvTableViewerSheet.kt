@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -42,14 +41,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.ParsedCsvReport
 import com.example.finalproject.ui.components.GlassCard
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerLow
-import com.example.finalproject.ui.theme.DarkNavySurface
-import com.example.finalproject.ui.theme.SoftCream
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
-import com.example.finalproject.ui.theme.WarningAmber
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedGlassCard
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 import com.example.finalproject.utils.CurrencyFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,8 +92,8 @@ fun CsvTableViewerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = DarkNavySurface,
-        contentColor = WarmCream,
+        containerColor = TwilightSurface,
+        contentColor = TextPrimary,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -98,7 +101,7 @@ fun CsvTableViewerSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp)
+                .padding(bottom = 24.dp)
         ) {
             // ================= HEADER SHEET =================
             Row(
@@ -113,16 +116,16 @@ fun CsvTableViewerSheet(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(CrimsonRed.copy(alpha = 0.16f))
-                            .border(1.dp, CrimsonRed.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SkyAzure.copy(alpha = 0.16f))
+                            .border(1.dp, SkyAzure.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.TableChart,
                             contentDescription = null,
-                            tint = CrimsonRed,
+                            tint = SkyAzure,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -132,45 +135,37 @@ fun CsvTableViewerSheet(
                             text = report.fileName,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream,
+                            color = TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Pratinjau Tabel Laporan CSV Lokal",
                             fontSize = 11.sp,
-                            color = SoftCream.copy(alpha = 0.75f)
+                            color = TextSecondary
                         )
                     }
                 }
 
-                IconButton(
+                GlassIconButton(
+                    icon = Icons.Rounded.Close,
+                    contentDescription = "Tutup Tabel",
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(WarmCream.copy(alpha = 0.08f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Tutup Tabel",
-                        tint = WarmCream,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    size = 38.dp
+                )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // ================= RINGKASAN DATA CSV LOKAL =================
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(22.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(18.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -178,14 +173,14 @@ fun CsvTableViewerSheet(
                         Text(
                             text = "Total Baris Transaksi",
                             fontSize = 11.sp,
-                            color = SoftCream.copy(alpha = 0.75f)
+                            color = TextSecondary
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = "${report.totalRows} Transaksi • $totalItemsFromCsv Pcs",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                     }
 
@@ -193,28 +188,28 @@ fun CsvTableViewerSheet(
                         Text(
                             text = "Total Omzet (CSV)",
                             fontSize = 11.sp,
-                            color = SoftCream.copy(alpha = 0.75f)
+                            color = TextSecondary
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = CurrencyFormatter.formatRupiah(totalRevenueFromCsv),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = SuccessEmerald
+                            color = SageMint
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // ================= TABEL CSV (HORIZONTAL + VERTICAL SCROLL) =================
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(DarkNavyContainerLow)
-                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(TwilightNavy)
+                    .border(1.dp, FrostedBorderBottom, RoundedCornerShape(22.dp))
             ) {
                 if (report.rows.isEmpty()) {
                     Column(
@@ -227,13 +222,13 @@ fun CsvTableViewerSheet(
                             text = "Belum Ada Data Transaksi",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Berkas CSV ini hanya berisi header kolom tanpa baris transaksi.",
                             fontSize = 12.sp,
-                            color = SoftCream.copy(alpha = 0.70f)
+                            color = TextSecondary
                         )
                     }
                 } else {
@@ -242,25 +237,25 @@ fun CsvTableViewerSheet(
                             .fillMaxWidth()
                             .horizontalScroll(horizontalScrollState)
                     ) {
-                        // Header Tabel Editorial Kontras Cream Solid
+                        // Header Tabel Editorial Kontras
                         Row(
                             modifier = Modifier
-                                .background(WarmCream)
-                                .padding(vertical = 10.dp, horizontal = 10.dp),
+                                .background(TextPrimary)
+                                .padding(horizontal = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             report.headers.forEachIndexed { colIndex, headerText ->
-                                val width = columnWidths.getOrElse(colIndex) { 130.dp }
+                                val width = columnWidths.getOrElse(colIndex) { 135.dp }
                                 Text(
                                     text = headerText,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = DarkNavyBackground,
+                                    color = TwilightNavy,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
                                         .width(width)
-                                        .padding(horizontal = 6.dp)
+                                        .padding(12.dp)
                                 )
                             }
                         }
@@ -273,18 +268,18 @@ fun CsvTableViewerSheet(
                                 val rowBg = if (rowIndex % 2 == 0) {
                                     Color.Transparent
                                 } else {
-                                    WarmCream.copy(alpha = 0.03f)
+                                    FrostedGlassCard
                                 }
 
                                 Column {
                                     Row(
                                         modifier = Modifier
                                             .background(rowBg)
-                                            .padding(vertical = 10.dp, horizontal = 10.dp),
+                                            .padding(horizontal = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         report.headers.forEachIndexed { colIndex, header ->
-                                            val width = columnWidths.getOrElse(colIndex) { 130.dp }
+                                            val width = columnWidths.getOrElse(colIndex) { 135.dp }
                                             val rawCell = row.getOrNull(colIndex).orEmpty().ifBlank { "-" }
                                             val formattedCell = formatCellForDisplay(header, rawCell)
                                             val cellColor = resolveCellColor(header, rawCell)
@@ -303,12 +298,12 @@ fun CsvTableViewerSheet(
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier
                                                     .width(width)
-                                                    .padding(horizontal = 6.dp)
+                                                    .padding(12.dp)
                                             )
                                         }
                                     }
                                     HorizontalDivider(
-                                        color = WarmCream.copy(alpha = 0.08f),
+                                        color = FrostedGlassFill,
                                         thickness = 1.dp
                                     )
                                 }
@@ -318,12 +313,12 @@ fun CsvTableViewerSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "Geser tabel ke kanan/kiri untuk melihat seluruh ${report.headers.size} kolom laporan.",
                 fontSize = 11.sp,
-                color = SoftCream.copy(alpha = 0.65f)
+                color = TextMuted
             )
         }
     }
@@ -332,15 +327,15 @@ fun CsvTableViewerSheet(
 private fun columnWidthForHeader(header: String): Dp {
     return when {
         header.contains("Invoice", ignoreCase = true) -> 165.dp
-        header.contains("Tanggal", ignoreCase = true) -> 185.dp
-        header.contains("Pelanggan", ignoreCase = true) -> 140.dp
-        header.contains("Kasir", ignoreCase = true) -> 130.dp
-        header.contains("Total Item", ignoreCase = true) -> 88.dp
-        header.contains("Total Harga", ignoreCase = true) -> 135.dp
-        header.contains("Metode", ignoreCase = true) -> 112.dp
-        header.contains("Uang Bayar", ignoreCase = true) -> 135.dp
-        header.contains("Kembalian", ignoreCase = true) -> 125.dp
-        header.contains("Catatan", ignoreCase = true) -> 195.dp
+        header.contains("Tanggal", ignoreCase = true) -> 165.dp
+        header.contains("Pelanggan", ignoreCase = true) -> 145.dp
+        header.contains("Kasir", ignoreCase = true) -> 135.dp
+        header.contains("Total Item", ignoreCase = true) -> 96.dp
+        header.contains("Total Harga", ignoreCase = true) -> 140.dp
+        header.contains("Metode", ignoreCase = true) -> 115.dp
+        header.contains("Uang Bayar", ignoreCase = true) -> 140.dp
+        header.contains("Kembalian", ignoreCase = true) -> 135.dp
+        header.contains("Catatan", ignoreCase = true) -> 200.dp
         else -> 135.dp
     }
 }
@@ -370,17 +365,17 @@ private fun formatCellForDisplay(header: String, rawValue: String): String {
 
 private fun resolveCellColor(header: String, rawValue: String): Color {
     if (header.contains("Total Harga", ignoreCase = true)) {
-        return WarmCream
+        return TextPrimary
     }
     if (header.contains("Metode", ignoreCase = true)) {
         return when (rawValue.uppercase()) {
-            "TUNAI" -> SuccessEmerald
-            "QRIS" -> Color(0xFF38BDF8)
-            "DEBIT" -> WarningAmber
-            else -> WarmCream
+            "TUNAI" -> SageMint
+            "QRIS" -> SkyAzure
+            "DEBIT" -> AmberGold
+            else -> TextPrimary
         }
     }
-    return WarmCream.copy(alpha = 0.88f)
+    return TextSecondary
 }
 
 private fun parseNumericCell(raw: String): Double? {

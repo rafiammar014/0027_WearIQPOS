@@ -3,7 +3,6 @@ package com.example.finalproject.ui.screens.users.components
 import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,8 +28,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -58,13 +55,19 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.User
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavySurface
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.UixiqbalFilterChip
+import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SoftCream
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,21 +104,23 @@ fun UserFormSheet(
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = WarmCream,
-        unfocusedTextColor = WarmCream,
-        focusedBorderColor = CrimsonRed,
-        unfocusedBorderColor = WarmCream.copy(alpha = 0.22f),
-        errorBorderColor = ErrorBrightRed,
-        cursorColor = CrimsonRed,
-        focusedLabelColor = WarmCream,
-        unfocusedLabelColor = SoftCream.copy(alpha = 0.75f)
+        focusedTextColor = TextPrimary,
+        unfocusedTextColor = TextPrimary,
+        focusedBorderColor = SkyAzure,
+        unfocusedBorderColor = FrostedBorderBottom,
+        focusedContainerColor = FrostedGlassFill,
+        unfocusedContainerColor = FrostedGlassFill,
+        errorBorderColor = CoralRose,
+        cursorColor = SunsetCoral,
+        focusedLabelColor = TextPrimary,
+        unfocusedLabelColor = TextSecondary
     )
 
     ModalBottomSheet(
         onDismissRequest = { if (!isSaving) onDismiss() },
         sheetState = sheetState,
-        containerColor = DarkNavySurface,
-        contentColor = WarmCream,
+        containerColor = TwilightSurface,
+        contentColor = TextPrimary,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -126,7 +131,7 @@ fun UserFormSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // ================= HEADER =================
             Row(
@@ -140,16 +145,16 @@ fun UserFormSheet(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(CrimsonRed.copy(alpha = 0.16f))
-                            .border(1.dp, CrimsonRed.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SunsetCoral.copy(alpha = 0.16f))
+                            .border(1.dp, SunsetCoral.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PersonAdd,
                             contentDescription = null,
-                            tint = CrimsonRed,
+                            tint = SunsetCoral,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -158,31 +163,22 @@ fun UserFormSheet(
                             text = if (isEdit) "Edit Data Staf" else "Tambah Staf Baru",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Text(
                             text = if (isEdit) "Perbarui profil, peran, atau status akun" else "Buat akun kasir atau owner butik",
                             fontSize = 12.sp,
-                            color = SoftCream.copy(alpha = 0.75f)
+                            color = TextSecondary
                         )
                     }
                 }
 
-                IconButton(
-                    onClick = onDismiss,
-                    enabled = !isSaving,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(WarmCream.copy(alpha = 0.08f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Tutup Form",
-                        tint = WarmCream,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                GlassIconButton(
+                    icon = Icons.Rounded.Close,
+                    contentDescription = "Tutup Form",
+                    onClick = { if (!isSaving) onDismiss() },
+                    size = 38.dp
+                )
             }
 
             // ================= SERVER ERROR BANNER =================
@@ -190,14 +186,14 @@ fun UserFormSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(DeepRedContainer.copy(alpha = 0.80f))
-                        .border(1.dp, ErrorBrightRed.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .border(1.dp, CoralRose.copy(alpha = 0.65f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Text(
                         text = serverError,
-                        color = WarmCream,
+                        color = TextPrimary,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
                     )
@@ -216,15 +212,15 @@ fun UserFormSheet(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Nama Lengkap") },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Badge, contentDescription = null, tint = SoftCream.copy(alpha = 0.75f))
+                        Icon(Icons.Rounded.Badge, contentDescription = null, tint = TextSecondary)
                     },
                     isError = fullNameError != null,
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = textFieldColors
                 )
                 fullNameError?.let {
-                    Text(text = it, color = ErrorBrightRed, fontSize = 11.sp)
+                    Text(text = it, color = CoralRose, fontSize = 11.sp)
                 }
             }
 
@@ -240,15 +236,15 @@ fun UserFormSheet(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Username") },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Person, contentDescription = null, tint = SoftCream.copy(alpha = 0.75f))
+                        Icon(Icons.Rounded.Person, contentDescription = null, tint = TextSecondary)
                     },
                     isError = usernameError != null,
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = textFieldColors
                 )
                 usernameError?.let {
-                    Text(text = it, color = ErrorBrightRed, fontSize = 11.sp)
+                    Text(text = it, color = CoralRose, fontSize = 11.sp)
                 }
             }
 
@@ -264,16 +260,16 @@ fun UserFormSheet(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Email") },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Email, contentDescription = null, tint = SoftCream.copy(alpha = 0.75f))
+                        Icon(Icons.Rounded.Email, contentDescription = null, tint = TextSecondary)
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     isError = emailError != null,
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = textFieldColors
                 )
                 emailError?.let {
-                    Text(text = it, color = ErrorBrightRed, fontSize = 11.sp)
+                    Text(text = it, color = CoralRose, fontSize = 11.sp)
                 }
             }
 
@@ -291,14 +287,14 @@ fun UserFormSheet(
                         Text(if (isEdit) "Password Baru (Kosongkan jika tetap)" else "Password")
                     },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = SoftCream.copy(alpha = 0.75f))
+                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = TextSecondary)
                     },
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 contentDescription = if (passwordVisible) "Sembunyikan password" else "Tampilkan password",
-                                tint = SoftCream.copy(alpha = 0.80f)
+                                tint = TextSecondary
                             )
                         }
                     },
@@ -310,11 +306,11 @@ fun UserFormSheet(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     isError = passwordError != null,
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = textFieldColors
                 )
                 passwordError?.let {
-                    Text(text = it, color = ErrorBrightRed, fontSize = 11.sp)
+                    Text(text = it, color = CoralRose, fontSize = 11.sp)
                 }
             }
 
@@ -324,40 +320,25 @@ fun UserFormSheet(
                     text = "Peran Akun",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = SoftCream
+                    color = TextSecondary
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     listOf("KASIR" to "Kasir (POS)", "OWNER" to "Owner (Penuh)").forEach { (code, label) ->
-                        val selected = role == code
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    if (selected) CrimsonRed else WarmCream.copy(alpha = 0.06f)
-                                )
-                                .border(
-                                    1.dp,
-                                    if (selected) CrimsonRed else WarmCream.copy(alpha = 0.16f),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable(enabled = !isSaving) {
+                        UixiqbalFilterChip(
+                            label = label,
+                            selected = role == code,
+                            onClick = {
+                                if (!isSaving) {
                                     role = code
                                     onClearServerError()
                                 }
-                                .padding(vertical = 11.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (selected) WarmCream else SoftCream
-                            )
-                        }
+                            },
+                            accentColor = SunsetCoral,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
@@ -367,24 +348,24 @@ fun UserFormSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(WarmCream.copy(alpha = 0.05f))
-                        .border(1.dp, WarmCream.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(FrostedGlassFill)
+                        .border(1.dp, FrostedBorderBottom, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Status Akun",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Text(
                             text = if (active) "Aktif dan dapat masuk ke aplikasi" else "Nonaktif (akses masuk diblokir)",
                             fontSize = 11.sp,
-                            color = if (active) SuccessEmerald else ErrorBrightRed
+                            color = if (active) SageMint else CoralRose
                         )
                     }
                     Switch(
@@ -395,38 +376,38 @@ fun UserFormSheet(
                         },
                         enabled = !isSaving,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = WarmCream,
-                            checkedTrackColor = SuccessEmerald,
-                            uncheckedThumbColor = SoftCream,
-                            uncheckedTrackColor = WarmCream.copy(alpha = 0.18f)
+                            checkedThumbColor = TextPrimary,
+                            checkedTrackColor = SageMint,
+                            uncheckedThumbColor = TextSecondary,
+                            uncheckedTrackColor = FrostedGlassFill
                         )
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // ================= TOMBOL AKSI =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(
                     onClick = onDismiss,
                     enabled = !isSaving,
                     modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
+                        .weight(0.8f)
+                        .height(50.dp)
                 ) {
                     Text(
                         text = "Batal",
-                        color = SoftCream,
+                        color = TextSecondary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
 
-                Button(
+                SunsetPillButton(
                     onClick = {
                         val trimmedName = fullName.trim()
                         val trimmedUsername = username.trim()
@@ -467,20 +448,11 @@ fun UserFormSheet(
                         }
                     },
                     enabled = !isSaving,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CrimsonRed,
-                        contentColor = WarmCream,
-                        disabledContainerColor = DeepRedContainer,
-                        disabledContentColor = WarmCream.copy(alpha = 0.8f)
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .height(48.dp)
+                    modifier = Modifier.weight(1.4f)
                 ) {
                     if (isSaving) {
                         CircularProgressIndicator(
-                            color = WarmCream,
+                            color = TextPrimary,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(18.dp)
                         )

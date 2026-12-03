@@ -56,7 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,18 +66,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.finalproject.data.model.User
 import com.example.finalproject.ui.components.AmbientBackground
 import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ScenicVariant
+import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.UixiqbalFilterChip
+import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.WearIqSnackbarHost
 import com.example.finalproject.ui.screens.users.components.UserFormSheet
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
+import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.MutedCream
-import com.example.finalproject.ui.theme.SoftCream
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
-import com.example.finalproject.ui.theme.WarningAmber
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 
 @Composable
 fun UserManagementScreen(
@@ -111,8 +120,8 @@ fun UserManagementScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground),
-        containerColor = DarkNavyBackground,
+            .background(TwilightNavy),
+        containerColor = TwilightNavy,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -122,382 +131,353 @@ fun UserManagementScreen(
                 .padding(innerPadding)
         ) {
             AmbientBackground {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
-                ) {
-                    // ================= 1. TOP BAR =================
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Kembali",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    UixiqbalScenicHeader(
+                        variant = ScenicVariant.MOONLIGHT,
+                        height = 240.dp,
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
 
-                            Column {
-                                Text(
-                                    text = "Manajemen Staf",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = WarmCream,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${state.users.size} akun terdaftar",
-                                    fontSize = 12.sp,
-                                    color = SoftCream.copy(alpha = 0.70f)
-                                )
-                            }
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            IconButton(
-                                onClick = { vm.load() },
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(WarmCream.copy(alpha = 0.08f))
-                                    .border(1.dp, WarmCream.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "Muat Ulang",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            IconButton(
-                                onClick = {
-                                    editing = null
-                                    vm.clearFormError()
-                                    showForm = true
-                                },
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(CrimsonRed)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PersonAdd,
-                                    contentDescription = "Tambah Staf",
-                                    tint = WarmCream,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    // ================= 2. SEARCH BAR & FILTER ROLE =================
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
+                            .fillMaxSize()
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
                     ) {
-                        OutlinedTextField(
-                            value = state.query,
-                            onValueChange = vm::setQuery,
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {
-                                Text(
-                                    text = "Cari nama, username, atau email...",
-                                    color = MutedCream,
-                                    fontSize = 13.sp
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = null,
-                                    tint = SoftCream.copy(alpha = 0.75f)
-                                )
-                            },
-                            trailingIcon = {
-                                if (state.query.isNotEmpty()) {
-                                    IconButton(onClick = { vm.setQuery("") }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Hapus Pencarian",
-                                            tint = SoftCream.copy(alpha = 0.75f),
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = WarmCream,
-                                unfocusedTextColor = WarmCream,
-                                focusedBorderColor = CrimsonRed,
-                                unfocusedBorderColor = WarmCream.copy(alpha = 0.18f),
-                                focusedContainerColor = WarmCream.copy(alpha = 0.05f),
-                                unfocusedContainerColor = WarmCream.copy(alpha = 0.04f),
-                                cursorColor = CrimsonRed
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
+                        // ================= 1. TOP BAR =================
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            listOf(
-                                null to "Semua",
-                                "OWNER" to "Owner",
-                                "KASIR" to "Kasir"
-                            ).forEach { (roleCode, label) ->
-                                val selected = state.role == roleCode
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                GlassIconButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Kembali",
+                                    onClick = onBack
+                                )
+
+                                Column {
+                                    Text(
+                                        text = "Manajemen Staf",
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${state.users.size} akun terdaftar",
+                                        fontSize = 12.sp,
+                                        color = TextSecondary
+                                    )
+                                }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                GlassIconButton(
+                                    icon = Icons.Rounded.Refresh,
+                                    contentDescription = "Muat Ulang",
+                                    onClick = { vm.load() }
+                                )
+
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selected) CrimsonRed else WarmCream.copy(alpha = 0.06f))
-                                        .border(
-                                            1.dp,
-                                            if (selected) CrimsonRed else WarmCream.copy(alpha = 0.16f),
-                                            RoundedCornerShape(12.dp)
-                                        )
-                                        .clickable { vm.setRole(roleCode) }
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
+                                        .clickable {
+                                            editing = null
+                                            vm.clearFormError()
+                                            showForm = true
+                                        },
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = label,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (selected) WarmCream else SoftCream
+                                    Icon(
+                                        imageVector = Icons.Rounded.PersonAdd,
+                                        contentDescription = "Tambah Staf",
+                                        tint = TextPrimary,
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
 
-                    if (state.loading && state.users.isNotEmpty()) {
-                        LinearProgressIndicator(
+                        // ================= 2. SEARCH BAR & FILTER ROLE =================
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp),
-                            color = CrimsonRed,
-                            trackColor = WarmCream.copy(alpha = 0.10f)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    // ================= 3. KONTEN UTAMA (LOADING / ERROR / EMPTY / LIST) =================
-                    when {
-                        state.loading && state.users.isEmpty() -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = CrimsonRed)
-                            }
-                        }
-
-                        state.error != null && state.users.isEmpty() -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .padding(horizontal = 20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                GlassCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(22.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(24.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(52.dp)
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(DeepRedContainer.copy(alpha = 0.70f))
-                                                .border(
-                                                    1.dp,
-                                                    ErrorBrightRed.copy(alpha = 0.45f),
-                                                    RoundedCornerShape(14.dp)
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = state.query,
+                                onValueChange = vm::setQuery,
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = {
+                                    Text(
+                                        text = "Cari nama, username, atau email...",
+                                        color = TextMuted,
+                                        fontSize = 13.sp
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Search,
+                                        contentDescription = null,
+                                        tint = TextSecondary
+                                    )
+                                },
+                                trailingIcon = {
+                                    if (state.query.isNotEmpty()) {
+                                        IconButton(onClick = { vm.setQuery("") }) {
                                             Icon(
-                                                imageVector = Icons.Rounded.ErrorOutline,
-                                                contentDescription = null,
-                                                tint = ErrorBrightRed,
-                                                modifier = Modifier.size(28.dp)
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = "Hapus Pencarian",
+                                                tint = TextSecondary,
+                                                modifier = Modifier.size(18.dp)
                                             )
-                                        }
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        Text(
-                                            text = "Tidak Dapat Memuat Staf",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = WarmCream
-                                        )
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = state.error.orEmpty(),
-                                            fontSize = 12.sp,
-                                            color = ErrorBrightRed,
-                                            lineHeight = 18.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(16.dp))
-                                        Button(
-                                            onClick = { vm.load() },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = CrimsonRed,
-                                                contentColor = WarmCream
-                                            ),
-                                            shape = RoundedCornerShape(12.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Refresh,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Coba Lagi", fontWeight = FontWeight.Bold)
                                         }
                                     }
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = TextPrimary,
+                                    unfocusedTextColor = TextPrimary,
+                                    focusedBorderColor = SkyAzure,
+                                    unfocusedBorderColor = FrostedBorderBottom,
+                                    focusedContainerColor = FrostedGlassFill,
+                                    unfocusedContainerColor = FrostedGlassFill,
+                                    cursorColor = SunsetCoral
+                                )
+                            )
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                listOf(
+                                    null to "Semua",
+                                    "OWNER" to "Owner",
+                                    "KASIR" to "Kasir"
+                                ).forEach { (roleCode, label) ->
+                                    UixiqbalFilterChip(
+                                        label = label,
+                                        selected = state.role == roleCode,
+                                        onClick = { vm.setRole(roleCode) },
+                                        accentColor = SunsetCoral
+                                    )
                                 }
                             }
                         }
 
-                        state.users.isEmpty() -> {
-                            Box(
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        if (state.loading && state.users.isNotEmpty()) {
+                            LinearProgressIndicator(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .weight(1f)
                                     .padding(horizontal = 20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                GlassCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(22.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(28.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(54.dp)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(WarmCream.copy(alpha = 0.08f)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Group,
-                                                contentDescription = null,
-                                                tint = SoftCream.copy(alpha = 0.75f),
-                                                modifier = Modifier.size(28.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        Text(
-                                            text = "Belum Ada Staf Ditemukan",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = WarmCream
-                                        )
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = "Tambahkan akun kasir atau ubah kata kunci pencarian.",
-                                            fontSize = 12.sp,
-                                            color = SoftCream.copy(alpha = 0.70f)
-                                        )
-                                    }
-                                }
-                            }
+                                color = SunsetCoral,
+                                trackColor = FrostedGlassFill
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
                         }
 
-                        else -> {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
-                                contentPadding = PaddingValues(
-                                    start = 20.dp,
-                                    end = 20.dp,
-                                    top = 4.dp,
-                                    bottom = 28.dp
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                state.error?.let { errText ->
-                                    item(key = "inline_error") {
-                                        Box(
+                        // ================= 3. KONTEN UTAMA =================
+                        when {
+                            state.loading && state.users.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = SunsetCoral)
+                                }
+                            }
+
+                            state.error != null && state.users.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(22.dp)
+                                    ) {
+                                        Column(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(DeepRedContainer.copy(alpha = 0.75f))
-                                                .border(1.dp, ErrorBrightRed.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                                .padding(24.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(54.dp)
+                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .background(DeepRedContainer.copy(alpha = 0.70f))
+                                                    .border(
+                                                        1.dp,
+                                                        CoralRose.copy(alpha = 0.45f),
+                                                        RoundedCornerShape(16.dp)
+                                                    ),
+                                                contentAlignment = Alignment.Center
                                             ) {
-                                                Text(
-                                                    text = errText,
-                                                    color = WarmCream,
-                                                    fontSize = 12.sp,
-                                                    modifier = Modifier.weight(1f)
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ErrorOutline,
+                                                    contentDescription = null,
+                                                    tint = CoralRose,
+                                                    modifier = Modifier.size(28.dp)
                                                 )
-                                                TextButton(onClick = { vm.load() }) {
-                                                    Text("Coba Lagi", color = ErrorBrightRed, fontWeight = FontWeight.Bold)
-                                                }
+                                            }
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Text(
+                                                text = "Tidak Dapat Memuat Staf",
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextPrimary
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = state.error.orEmpty(),
+                                                fontSize = 12.sp,
+                                                color = CoralRose,
+                                                lineHeight = 18.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(18.dp))
+                                            SunsetPillButton(
+                                                onClick = { vm.load() },
+                                                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Refresh,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text("Coba Lagi", fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
                                 }
+                            }
 
-                                items(state.users, key = { it.id.ifBlank { it.email } }) { user ->
-                                    UserStaffCard(
-                                        user = user,
-                                        onEdit = {
-                                            editing = user
-                                            vm.clearFormError()
-                                            showForm = true
-                                        },
-                                        onDelete = { deleting = user }
-                                    )
+                            state.users.isEmpty() -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(22.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(28.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(56.dp)
+                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .background(FrostedGlassFill),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Group,
+                                                    contentDescription = null,
+                                                    tint = TextSecondary,
+                                                    modifier = Modifier.size(28.dp)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Text(
+                                                text = "Belum Ada Staf Ditemukan",
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextPrimary
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "Tambahkan akun kasir atau ubah kata kunci pencarian.",
+                                                fontSize = 12.sp,
+                                                color = TextSecondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    contentPadding = PaddingValues(
+                                        start = 20.dp,
+                                        end = 20.dp,
+                                        top = 4.dp,
+                                        bottom = 28.dp
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    state.error?.let { errText ->
+                                        item(key = "inline_error") {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .background(DeepRedContainer.copy(alpha = 0.75f))
+                                                    .border(1.dp, CoralRose.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = errText,
+                                                        color = TextPrimary,
+                                                        fontSize = 12.sp,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                    TextButton(onClick = { vm.load() }) {
+                                                        Text("Coba Lagi", color = CoralRose, fontWeight = FontWeight.Bold)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    items(state.users, key = { it.id.ifBlank { it.email } }) { user ->
+                                        UserStaffCard(
+                                            user = user,
+                                            onEdit = {
+                                                editing = user
+                                                vm.clearFormError()
+                                                showForm = true
+                                            },
+                                            onDelete = { deleting = user }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -537,8 +517,8 @@ fun UserManagementScreen(
     deleting?.let { user ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            containerColor = DarkNavyContainerHigh,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -547,12 +527,12 @@ fun UserManagementScreen(
                     Icon(
                         imageVector = Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = ErrorBrightRed,
+                        tint = CoralRose,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = "Hapus Staf?",
-                        color = WarmCream,
+                        color = TextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -561,9 +541,9 @@ fun UserManagementScreen(
             text = {
                 Text(
                     text = "Akun ${user.displayName} (@${user.username}) akan dihapus. Jika sudah memiliki riwayat transaksi, akun otomatis dinonaktifkan untuk menjaga integritas data.",
-                    color = SoftCream,
+                    color = TextSecondary,
                     fontSize = 13.sp,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
@@ -573,17 +553,17 @@ fun UserManagementScreen(
                         deleting = null
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ErrorBrightRed,
-                        contentColor = WarmCream
+                        containerColor = CoralRose,
+                        contentColor = TextPrimary
                     ),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Text("Hapus", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleting = null }) {
-                    Text("Batal", color = SoftCream)
+                    Text("Batal", color = TextSecondary)
                 }
             }
         )
@@ -597,17 +577,17 @@ private fun UserStaffCard(
     onDelete: () -> Unit
 ) {
     val isOwner = user.role.equals("OWNER", ignoreCase = true)
-    val roleColor = if (isOwner) WarningAmber else Color(0xFF38BDF8)
+    val roleColor = if (isOwner) AmberGold else SkyAzure
     val initial = user.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "S"
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp)
+        shape = RoundedCornerShape(22.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -618,15 +598,15 @@ private fun UserStaffCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(46.dp)
                         .clip(CircleShape)
                         .background(roleColor.copy(alpha = 0.16f))
-                        .border(1.dp, roleColor.copy(alpha = 0.40f), CircleShape),
+                        .border(1.dp, roleColor.copy(alpha = 0.42f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = initial,
-                        fontSize = 16.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = roleColor
                     )
@@ -635,9 +615,9 @@ private fun UserStaffCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = user.displayName,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WarmCream,
+                        color = TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -645,20 +625,20 @@ private fun UserStaffCard(
                     Text(
                         text = "@${user.username} • ${user.email}",
                         fontSize = 11.sp,
-                        color = SoftCream.copy(alpha = 0.78f),
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(roleColor.copy(alpha = 0.15f))
+                                .background(roleColor.copy(alpha = 0.16f))
                                 .border(1.dp, roleColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
@@ -670,7 +650,7 @@ private fun UserStaffCard(
                             )
                         }
 
-                        val statusColor = if (user.isActive) SuccessEmerald else ErrorBrightRed
+                        val statusColor = if (user.isActive) SageMint else CoralRose
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
@@ -689,19 +669,19 @@ private fun UserStaffCard(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IconButton(
                     onClick = onEdit,
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(WarmCream.copy(alpha = 0.08f))
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(FrostedGlassFill)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = "Edit Staf",
-                        tint = WarmCream,
-                        modifier = Modifier.size(17.dp)
+                        tint = TextPrimary,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 
@@ -709,15 +689,15 @@ private fun UserStaffCard(
                     IconButton(
                         onClick = onDelete,
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(ErrorBrightRed.copy(alpha = 0.12f))
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(CoralRose.copy(alpha = 0.14f))
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Delete,
                             contentDescription = "Hapus Staf",
-                            tint = ErrorBrightRed,
-                            modifier = Modifier.size(17.dp)
+                            tint = CoralRose,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
