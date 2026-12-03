@@ -1,22 +1,36 @@
 package com.example.finalproject.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PointOfSale
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PointOfSale
@@ -34,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +61,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.finalproject.data.model.Transaction
 import com.example.finalproject.data.remote.ApiClient
 import com.example.finalproject.ui.components.WearIqSnackbarHost
 import com.example.finalproject.ui.screens.ai_insight.AiInsightScreen
@@ -52,24 +69,17 @@ import com.example.finalproject.ui.screens.auth.AuthScreen
 import com.example.finalproject.ui.screens.catalog.CatalogScreen
 import com.example.finalproject.ui.screens.dashboard.DashboardScreen
 import com.example.finalproject.ui.screens.pos.PosScreen
+import com.example.finalproject.ui.screens.receipt.ReceiptScreen
 import com.example.finalproject.ui.screens.report.SalesReportScreen
 import com.example.finalproject.ui.screens.restock.RestockScreen
+import com.example.finalproject.ui.screens.transaction.TransactionHistoryScreen
 import com.example.finalproject.ui.screens.users.UserManagementScreen
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TwilightNavy
 
-/**
- * NavGraph WearIQ POS:
- * 1. Root berlatar solid Dark Navy (#0B132B) untuk mencegah ghosting/overlap transisi.
- * 2. Durasi animasi transisi navigasi 200ms dengan fadeIn / fadeOut bersih.
- * 3. Floating Glass Bottom Navigation Bar dibuat persisten untuk 4 rute utama:
- *    - Dashboard (Beranda)
- *    - Pos (Kasir)
- *    - Catalog (Katalog)
- *    - AiInsight (AI Insights)
- * 4. Mendengarkan sessionExpiredEvent dari TokenManager untuk auto-logout ke AuthScreen.
- */
 @Composable
 fun WearIqNavGraph(
     navController: NavHostController,
@@ -79,6 +89,7 @@ fun WearIqNavGraph(
     val context = LocalContext.current
     val tokenManager = ApiClient.getTokenManager(context)
     val userRole by tokenManager.userRoleFlow.collectAsState(initial = null)
+    val isOwner = userRole.equals("OWNER", ignoreCase = true)
     val rootSnackbarHostState = remember { SnackbarHostState() }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -96,12 +107,10 @@ fun WearIqNavGraph(
         }
     }
 
-    // Menyimpan transaksi yang sedang dilihat di layar Struk
     var currentReceiptTransaction by remember {
-        mutableStateOf<com.example.finalproject.data.model.Transaction?>(null)
+        mutableStateOf<Transaction?>(null)
     }
 
-    // Tampilkan Floating Bottom Bar hanya pada 4 rute utama
     val isTopLevelRoute = currentRoute in listOf(
         Screen.Dashboard.route,
         Screen.Pos.route,
@@ -112,7 +121,7 @@ fun WearIqNavGraph(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkNavyBackground)
+            .background(TwilightNavy)
     ) {
         NavHost(
             navController = navController,
@@ -151,10 +160,12 @@ fun WearIqNavGraph(
                     },
                     onNavigateToRestock = { navController.navigate(Screen.Restock.route) },
                     onNavigateToAiInsight = {
-                        navController.navigate(Screen.AiInsight.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                        if (isOwner) {
+                            navController.navigate(Screen.AiInsight.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     },
                     onLogout = {
@@ -168,7 +179,7 @@ fun WearIqNavGraph(
                     },
                     onNavigateToUsers = { navController.navigate(Screen.UserManagement.route) },
                     onNavigateToSalesReport = {
-                        if (userRole.equals("OWNER", ignoreCase = true)) {
+                        if (isOwner) {
                             navController.navigate(Screen.SalesReport.route)
                         }
                     }
@@ -200,14 +211,14 @@ fun WearIqNavGraph(
             }
 
             composable(Screen.TransactionHistory.route) {
-                com.example.finalproject.ui.screens.transaction.TransactionHistoryScreen(
+                TransactionHistoryScreen(
                     onBack = { navController.popBackStack() },
                     onSelectTransaction = { transaction ->
                         currentReceiptTransaction = transaction
                         navController.navigate(Screen.Receipt.route)
                     },
                     onNavigateToSalesReport = {
-                        if (userRole.equals("OWNER", ignoreCase = true)) {
+                        if (isOwner) {
                             navController.navigate(Screen.SalesReport.route)
                         }
                     }
@@ -215,7 +226,6 @@ fun WearIqNavGraph(
             }
 
             composable(Screen.UserManagement.route) {
-                val isOwner = userRole.equals("OWNER", ignoreCase = true)
                 LaunchedEffect(userRole) {
                     if (userRole != null && !isOwner) {
                         navController.popBackStack()
@@ -227,12 +237,12 @@ fun WearIqNavGraph(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(DarkNavyBackground),
+                            .background(TwilightNavy),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (userRole == null) "Memeriksa hak akses..." else "Akses ditolak. Fitur khusus Owner.",
-                            color = WarmCream,
+                            color = TextPrimary,
                             fontSize = 14.sp
                         )
                     }
@@ -240,7 +250,6 @@ fun WearIqNavGraph(
             }
 
             composable(Screen.SalesReport.route) {
-                val isOwner = userRole.equals("OWNER", ignoreCase = true)
                 LaunchedEffect(userRole) {
                     if (userRole != null && !isOwner) {
                         navController.popBackStack()
@@ -252,12 +261,12 @@ fun WearIqNavGraph(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(DarkNavyBackground),
+                            .background(TwilightNavy),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (userRole == null) "Memeriksa hak akses..." else "Akses ditolak. Fitur khusus Owner.",
-                            color = WarmCream,
+                            color = TextPrimary,
                             fontSize = 14.sp
                         )
                     }
@@ -265,32 +274,19 @@ fun WearIqNavGraph(
             }
 
             composable(Screen.Receipt.route) {
-                com.example.finalproject.ui.screens.receipt.ReceiptScreen(
-                    transaction = currentReceiptTransaction ?: com.example.finalproject.data.model.Transaction(),
+                ReceiptScreen(
+                    transaction = currentReceiptTransaction ?: Transaction(),
                     onBack = { navController.popBackStack() }
                 )
             }
         }
 
-        // Floating Bottom Bar Persisten di level Root NavGraph
+        // Floating Detached Glass Bottom Navigation Dock Persisten
         if (isTopLevelRoute) {
-            val selectedIndex = when (currentRoute) {
-                Screen.Pos.route -> 1
-                Screen.Catalog.route -> 2
-                Screen.AiInsight.route -> 3
-                else -> 0 // Dashboard
-            }
-
-            FloatingGlassBottomNavBar(
-                selectedIndex = selectedIndex,
-                onItemSelected = { index ->
-                    val targetRoute = when (index) {
-                        1 -> Screen.Pos.route
-                        2 -> Screen.Catalog.route
-                        3 -> Screen.AiInsight.route
-                        else -> Screen.Dashboard.route
-                    }
-
+            UixiqbalFloatingPillDock(
+                currentRoute = currentRoute,
+                isOwner = isOwner,
+                onSelectRoute = { targetRoute ->
                     if (currentRoute != targetRoute) {
                         navController.navigate(targetRoute) {
                             popUpTo(navController.graph.findStartDestination().id) {
@@ -301,14 +297,10 @@ fun WearIqNavGraph(
                         }
                     }
                 },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
 
-        // Host Snackbar global untuk notifikasi sesi berakhir (auto-logout dari TokenAuthenticator)
         WearIqSnackbarHost(
             hostState = rootSnackbarHostState,
             modifier = Modifier
@@ -318,63 +310,135 @@ fun WearIqNavGraph(
     }
 }
 
-/**
- * Floating Glass Bottom Navigation Bar berbentuk Pill (32.dp)
- */
 @Composable
-private fun FloatingGlassBottomNavBar(
-    selectedIndex: Int,
-    onItemSelected: (Int) -> Unit,
+private fun UixiqbalFloatingPillDock(
+    currentRoute: String?,
+    isOwner: Boolean,
+    onSelectRoute: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val navItems = listOf(
-        NavItem("Beranda", Icons.Rounded.Home),
-        NavItem("Kasir", Icons.Rounded.PointOfSale),
-        NavItem("Katalog", Icons.Rounded.ShoppingBag),
-        NavItem("AI Insights", Icons.Rounded.AutoAwesome)
-    )
+    val navItems = remember(isOwner) {
+        buildList {
+            add(NavItem(Screen.Dashboard.route, "Beranda", Icons.Outlined.Home, Icons.Rounded.Home))
+            add(NavItem(Screen.Pos.route, "Kasir", Icons.Outlined.PointOfSale, Icons.Rounded.PointOfSale))
+            add(NavItem(Screen.Catalog.route, "Katalog", Icons.Outlined.ShoppingBag, Icons.Rounded.ShoppingBag))
+            if (isOwner) {
+                add(NavItem(Screen.AiInsight.route, "AI Insights", Icons.Outlined.AutoAwesome, Icons.Rounded.AutoAwesome))
+            }
+        }
+    }
+
+    val dockShape = RoundedCornerShape(28.dp)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(32.dp))
-            .background(Color(0xD9111B36)) // Glass Navy #D9111B36
-            .border(1.dp, WarmCream.copy(alpha = 0.18f), RoundedCornerShape(32.dp))
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            navItems.forEachIndexed { index, item ->
-                val isSelected = selectedIndex == index
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(if (isSelected) CrimsonRed else Color.Transparent)
-                        .clickable { onItemSelected(index) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label,
-                            tint = if (isSelected) WarmCream else WarmCream.copy(alpha = 0.55f),
-                            modifier = Modifier.size(20.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 18.dp,
+                    shape = dockShape,
+                    ambientColor = Color.Black.copy(alpha = 0.55f),
+                    spotColor = Color.Black.copy(alpha = 0.65f)
+                )
+                .clip(dockShape)
+                .background(Color(0xEB0B1624))
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0x28FFFFFF),
+                            Color(0x0AFFFFFF)
                         )
-                        if (isSelected) {
+                    ),
+                    shape = dockShape
+                )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                navItems.forEach { item ->
+                    val isSelected = currentRoute == item.route
+                    val contentColor by animateColorAsState(
+                        targetValue = if (isSelected) SunsetPeach else TextMuted,
+                        animationSpec = tween(200),
+                        label = "dockColor"
+                    )
+                    val iconOffsetY by animateDpAsState(
+                        targetValue = if (isSelected) (-2).dp else 0.dp,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "dockIconBounce"
+                    )
+                    val activePillAlpha by animateFloatAsState(
+                        targetValue = if (isSelected) 1f else 0f,
+                        animationSpec = tween(200),
+                        label = "dockPillAlpha"
+                    )
+                    val interactionSource = remember { MutableInteractionSource() }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(Color(0x1FFF6B4A).copy(alpha = 0.12f * activePillAlpha))
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = { onSelectRoute(item.route) }
+                            )
+                            .padding(vertical = 6.dp, horizontal = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                contentDescription = item.label,
+                                tint = contentColor,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .offset(y = iconOffsetY)
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = item.label,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = WarmCream
+                                fontSize = 11.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = contentColor,
+                                maxLines = 1
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .then(
+                                        if (isSelected) {
+                                            Modifier
+                                                .shadow(
+                                                    elevation = 8.dp,
+                                                    shape = CircleShape,
+                                                    ambientColor = SunsetCoral,
+                                                    spotColor = SunsetCoral
+                                                )
+                                                .clip(CircleShape)
+                                                .background(SunsetCoral)
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                             )
                         }
                     }
@@ -385,6 +449,8 @@ private fun FloatingGlassBottomNavBar(
 }
 
 private data class NavItem(
+    val route: String,
     val label: String,
-    val icon: ImageVector
+    val unselectedIcon: ImageVector,
+    val selectedIcon: ImageVector
 )
