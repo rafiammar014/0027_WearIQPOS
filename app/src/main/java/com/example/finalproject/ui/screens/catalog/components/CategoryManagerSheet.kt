@@ -1,35 +1,38 @@
 package com.example.finalproject.ui.screens.catalog.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
@@ -46,18 +49,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.Category
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyBackground
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.components.GlassCard
+import com.example.finalproject.ui.components.GlassIconButton
+import com.example.finalproject.ui.components.ShimmerCtaButton
+import com.example.finalproject.ui.components.bouncePress
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SkyAzure
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightNavy
+import com.example.finalproject.ui.theme.TwilightSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,14 +96,16 @@ fun CategoryManagerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = DarkNavyBackground,
+        containerColor = TwilightSurface,
+        contentWindowInsets = { WindowInsets(0) },
         dragHandle = {
             Box(
                 modifier = Modifier
-                    .padding(vertical = 12.dp)
+                    .statusBarsPadding()
+                    .padding(top = 12.dp, bottom = 8.dp)
                     .size(width = 44.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(WarmCream.copy(alpha = 0.25f))
+                    .background(FrostedBorderTop)
             )
         }
     ) {
@@ -99,30 +115,31 @@ fun CategoryManagerSheet(
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 36.dp)
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp)
         ) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(WarmCream.copy(alpha = 0.10f)),
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SkyAzure.copy(alpha = 0.16f))
+                            .border(1.dp, SkyAzure.copy(alpha = 0.40f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Category,
                             contentDescription = null,
-                            tint = WarmCream,
+                            tint = SkyAzure,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -131,56 +148,57 @@ fun CategoryManagerSheet(
                             text = "Kelola Kategori Busana",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
                         Text(
-                            text = if (isOwner) "Atur pengelompokan jenis pakaian toko" else "Daftar kategori pakaian (Hanya Lihat)",
+                            text = if (isOwner) {
+                                "Atur pengelompokan jenis pakaian toko"
+                            } else {
+                                "Daftar kategori pakaian (Hanya Lihat)"
+                            },
                             fontSize = 12.sp,
-                            color = WarmCream.copy(alpha = 0.65f)
+                            color = TextSecondary
                         )
                     }
                 }
 
-                IconButton(
+                GlassIconButton(
+                    icon = Icons.Rounded.Close,
+                    contentDescription = "Tutup",
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(WarmCream.copy(alpha = 0.10f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Tutup",
-                        tint = WarmCream,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    size = 38.dp
+                )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Formulir Tambah Kategori (Khusus OWNER)
             if (isOwner) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(WarmCream.copy(alpha = 0.06f))
-                        .border(
-                            1.dp,
-                            Brush.linearGradient(listOf(WarmCream.copy(alpha = 0.20f), Color.Transparent)),
-                            RoundedCornerShape(18.dp)
-                        )
-                        .padding(16.dp)
+                var isNameFocused by remember { mutableStateOf(false) }
+                var isDescFocused by remember { mutableStateOf(false) }
+
+                val nameBorder by animateColorAsState(
+                    targetValue = if (isNameFocused) SunsetPeach else FrostedBorderBottom,
+                    animationSpec = tween(200),
+                    label = "catNameBorder"
+                )
+                val descBorder by animateColorAsState(
+                    targetValue = if (isDescFocused) SkyAzure else FrostedBorderBottom,
+                    animationSpec = tween(200),
+                    label = "catDescBorder"
+                )
+
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
-                    Column {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = "Tambah Kategori Baru",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WarmCream
+                            color = TextPrimary
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         OutlinedTextField(
                             value = newCategoryName,
@@ -188,91 +206,103 @@ fun CategoryManagerSheet(
                                 newCategoryName = it
                                 formError = null
                             },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Nama Kategori (misal: Celana Chino)", color = WarmCream.copy(alpha = 0.35f), fontSize = 13.sp) },
-                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { isNameFocused = it.isFocused },
+                            placeholder = {
+                                Text(
+                                    "Nama Kategori (misal: Celana Chino)",
+                                    color = TextMuted,
+                                    fontSize = 13.sp
+                                )
+                            },
+                            shape = RoundedCornerShape(16.dp),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = WarmCream.copy(alpha = 0.08f),
-                                unfocusedContainerColor = WarmCream.copy(alpha = 0.04f),
-                                focusedBorderColor = CrimsonRed,
-                                unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                                focusedTextColor = WarmCream,
-                                unfocusedTextColor = WarmCream,
-                                cursorColor = CrimsonRed
+                                focusedContainerColor = FrostedGlassFill,
+                                unfocusedContainerColor = FrostedGlassFill.copy(alpha = 0.06f),
+                                focusedBorderColor = nameBorder,
+                                unfocusedBorderColor = nameBorder,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary,
+                                cursorColor = SunsetCoral
                             )
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         OutlinedTextField(
                             value = newCategoryDesc,
                             onValueChange = { newCategoryDesc = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Deskripsi singkat (opsional)", color = WarmCream.copy(alpha = 0.35f), fontSize = 13.sp) },
-                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { isDescFocused = it.isFocused },
+                            placeholder = {
+                                Text(
+                                    "Deskripsi singkat (opsional)",
+                                    color = TextMuted,
+                                    fontSize = 13.sp
+                                )
+                            },
+                            shape = RoundedCornerShape(16.dp),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = WarmCream.copy(alpha = 0.08f),
-                                unfocusedContainerColor = WarmCream.copy(alpha = 0.04f),
-                                focusedBorderColor = CrimsonRed,
-                                unfocusedBorderColor = WarmCream.copy(alpha = 0.15f),
-                                focusedTextColor = WarmCream,
-                                unfocusedTextColor = WarmCream,
-                                cursorColor = CrimsonRed
+                                focusedContainerColor = FrostedGlassFill,
+                                unfocusedContainerColor = FrostedGlassFill.copy(alpha = 0.06f),
+                                focusedBorderColor = descBorder,
+                                unfocusedBorderColor = descBorder,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary,
+                                cursorColor = SunsetCoral
                             )
                         )
 
                         if (formError != null) {
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = formError.orEmpty(),
-                                color = ErrorBrightRed,
+                                color = CoralRose,
                                 fontSize = 11.sp
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                        Button(
+                        ShimmerCtaButton(
+                            text = "Simpan Kategori",
+                            loadingText = "Menyimpan...",
+                            icon = Icons.Rounded.Add,
+                            isLoading = isSubmitting,
+                            enabled = !isSubmitting,
+                            height = 50.dp,
                             onClick = {
                                 if (newCategoryName.isBlank()) {
                                     formError = "Nama kategori tidak boleh kosong."
-                                    return@Button
+                                    return@ShimmerCtaButton
                                 }
-                                onCreateCategory(newCategoryName.trim(), newCategoryDesc.trim().ifBlank { null })
+                                onCreateCategory(
+                                    newCategoryName.trim(),
+                                    newCategoryDesc.trim().ifBlank { null }
+                                )
                                 newCategoryName = ""
                                 newCategoryDesc = ""
                                 formError = null
                             },
-                            enabled = !isSubmitting,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = CrimsonRed,
-                                contentColor = WarmCream
-                            )
-                        ) {
-                            Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Simpan Kategori", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
             }
 
-            // Daftar Kategori yang Ada
             Text(
                 text = "Daftar Kategori Terdaftar (${categories.size})",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = WarmCream
+                color = TextPrimary
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (categories.isEmpty()) {
                 Box(
@@ -284,11 +314,11 @@ fun CategoryManagerSheet(
                     Text(
                         text = "Belum ada kategori yang terdaftar.",
                         fontSize = 13.sp,
-                        color = WarmCream.copy(alpha = 0.50f)
+                        color = TextMuted
                     )
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     categories.forEach { category ->
                         CategoryItemCard(
                             category = category,
@@ -302,19 +332,19 @@ fun CategoryManagerSheet(
         }
     }
 
-    // Dialog Edit Kategori
     if (editingCategory != null) {
         var editName by remember(editingCategory) { mutableStateOf(editingCategory?.name.orEmpty()) }
         var editDesc by remember(editingCategory) { mutableStateOf(editingCategory?.description.orEmpty()) }
 
         AlertDialog(
             onDismissRequest = { editingCategory = null },
-            containerColor = DarkNavyContainerHigh,
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Text(
                     text = "Edit Kategori",
                     fontWeight = FontWeight.Bold,
-                    color = WarmCream,
+                    color = TextPrimary,
                     fontSize = 16.sp
                 )
             },
@@ -324,93 +354,132 @@ fun CategoryManagerSheet(
                         value = editName,
                         onValueChange = { editName = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Nama Kategori", color = WarmCream.copy(alpha = 0.7f)) },
-                        shape = RoundedCornerShape(10.dp),
+                        label = { Text("Nama Kategori", color = TextSecondary) },
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmCream,
-                            unfocusedTextColor = WarmCream,
-                            focusedBorderColor = CrimsonRed,
-                            unfocusedBorderColor = WarmCream.copy(alpha = 0.2f),
-                            cursorColor = CrimsonRed
+                            focusedContainerColor = FrostedGlassFill,
+                            unfocusedContainerColor = FrostedGlassFill.copy(alpha = 0.06f),
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = SunsetPeach,
+                            unfocusedBorderColor = FrostedBorderBottom,
+                            cursorColor = SunsetCoral
                         )
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
                         value = editDesc,
                         onValueChange = { editDesc = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Deskripsi", color = WarmCream.copy(alpha = 0.7f)) },
-                        shape = RoundedCornerShape(10.dp),
+                        label = { Text("Deskripsi", color = TextSecondary) },
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmCream,
-                            unfocusedTextColor = WarmCream,
-                            focusedBorderColor = CrimsonRed,
-                            unfocusedBorderColor = WarmCream.copy(alpha = 0.2f),
-                            cursorColor = CrimsonRed
+                            focusedContainerColor = FrostedGlassFill,
+                            unfocusedContainerColor = FrostedGlassFill.copy(alpha = 0.06f),
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = SkyAzure,
+                            unfocusedBorderColor = FrostedBorderBottom,
+                            cursorColor = SunsetCoral
                         )
                     )
                 }
             },
             confirmButton = {
+                val updateInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = {
                         if (editName.isNotBlank() && editingCategory != null) {
-                            onUpdateCategory(editingCategory!!.id, editName.trim(), editDesc.trim().ifBlank { null })
+                            onUpdateCategory(
+                                editingCategory!!.id,
+                                editName.trim(),
+                                editDesc.trim().ifBlank { null }
+                            )
                             editingCategory = null
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = CrimsonRed, contentColor = WarmCream),
-                    shape = RoundedCornerShape(10.dp)
+                    interactionSource = updateInteraction,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SunsetCoral,
+                        contentColor = TextPrimary
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.bouncePress(updateInteraction, pressScale = 0.94f)
                 ) {
-                    Text("Perbarui")
+                    Text("Perbarui", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingCategory = null }) {
-                    Text("Batal", color = WarmCream.copy(alpha = 0.7f))
+                    Text("Batal", color = TextSecondary)
                 }
             }
         )
     }
 
-    // Dialog Konfirmasi Hapus Kategori
     if (deletingCategory != null) {
         AlertDialog(
             onDismissRequest = { deletingCategory = null },
-            containerColor = DarkNavyContainerHigh,
+            containerColor = TwilightSurface,
+            shape = RoundedCornerShape(22.dp),
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(CoralRose.copy(alpha = 0.16f))
+                        .border(1.dp, CoralRose.copy(alpha = 0.42f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = null,
+                        tint = CoralRose,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            },
             title = {
                 Text(
                     text = "Hapus Kategori?",
                     fontWeight = FontWeight.Bold,
-                    color = WarmCream,
-                    fontSize = 16.sp
+                    color = TextPrimary,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center
                 )
             },
             text = {
                 Text(
                     text = "Apakah Anda yakin ingin menghapus kategori \"${deletingCategory?.name}\"? Kategori tidak dapat dihapus jika masih ada produk yang menggunakan kategori ini.",
-                    color = WarmCream.copy(alpha = 0.85f),
+                    color = TextSecondary,
                     fontSize = 13.sp,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center
                 )
             },
             confirmButton = {
+                val deleteInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = {
                         deletingCategory?.let { onDeleteCategory(it.id) }
                         deletingCategory = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ErrorBrightRed, contentColor = WarmCream),
-                    shape = RoundedCornerShape(10.dp)
+                    interactionSource = deleteInteraction,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CoralRose,
+                        contentColor = TwilightNavy
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.bouncePress(deleteInteraction, pressScale = 0.94f)
                 ) {
-                    Text("Hapus Kategori")
+                    Text("Hapus Kategori", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingCategory = null }) {
-                    Text("Batal", color = WarmCream.copy(alpha = 0.7f))
+                    Text("Batal", color = TextSecondary)
                 }
             }
         )
@@ -424,20 +493,14 @@ private fun CategoryItemCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(WarmCream.copy(alpha = 0.05f))
-            .border(
-                1.dp,
-                WarmCream.copy(alpha = 0.12f),
-                RoundedCornerShape(14.dp)
-            )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -450,66 +513,71 @@ private fun CategoryItemCard(
                         text = category.name,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WarmCream
+                        color = TextPrimary
                     )
 
-                    // Badge Jumlah Produk
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(
-                                if (category.totalProduk > 0) SuccessEmerald.copy(alpha = 0.18f) else WarmCream.copy(alpha = 0.10f)
+                                if (category.totalProduk > 0) SageMint.copy(alpha = 0.18f) else FrostedGlassFill
                             )
-                            .padding(horizontal = 7.dp, vertical = 2.dp)
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
                             text = "${category.totalProduk} Produk",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (category.totalProduk > 0) SuccessEmerald else WarmCream.copy(alpha = 0.65f)
+                            color = if (category.totalProduk > 0) SageMint else TextMuted
                         )
                     }
                 }
 
                 if (!category.description.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = category.description,
                         fontSize = 12.sp,
-                        color = WarmCream.copy(alpha = 0.60f)
+                        color = TextSecondary
                     )
                 }
             }
 
             if (isOwner) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val editInteraction = remember { MutableInteractionSource() }
                     IconButton(
                         onClick = onEdit,
+                        interactionSource = editInteraction,
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(WarmCream.copy(alpha = 0.08f))
+                            .size(34.dp)
+                            .bouncePress(editInteraction, pressScale = 0.90f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(FrostedGlassFill)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
                             contentDescription = "Edit",
-                            tint = WarmCream,
-                            modifier = Modifier.size(15.dp)
+                            tint = SkyAzure,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
 
+                    val deleteInteraction = remember { MutableInteractionSource() }
                     IconButton(
                         onClick = onDelete,
+                        interactionSource = deleteInteraction,
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(ErrorBrightRed.copy(alpha = 0.15f))
+                            .size(34.dp)
+                            .bouncePress(deleteInteraction, pressScale = 0.90f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(CoralRose.copy(alpha = 0.16f))
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Delete,
                             contentDescription = "Hapus",
-                            tint = ErrorBrightRed,
-                            modifier = Modifier.size(15.dp)
+                            tint = CoralRose,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }

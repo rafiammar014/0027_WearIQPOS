@@ -1,8 +1,18 @@
 package com.example.finalproject.ui.screens.catalog.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,16 +22,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -35,16 +41,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.finalproject.data.model.ProductVariant
-import com.example.finalproject.ui.theme.CrimsonRed
-import com.example.finalproject.ui.theme.DarkNavyContainerHigh
-import com.example.finalproject.ui.theme.ErrorBrightRed
-import com.example.finalproject.ui.theme.SuccessEmerald
-import com.example.finalproject.ui.theme.WarmCream
+import com.example.finalproject.ui.components.ShimmerCtaButton
+import com.example.finalproject.ui.components.bounceClick
+import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.CoralRose
+import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
+import com.example.finalproject.ui.theme.FrostedGlassFill
+import com.example.finalproject.ui.theme.SageMint
+import com.example.finalproject.ui.theme.SunsetCoral
+import com.example.finalproject.ui.theme.SunsetPeach
+import com.example.finalproject.ui.theme.TextMuted
+import com.example.finalproject.ui.theme.TextPrimary
+import com.example.finalproject.ui.theme.TextSecondary
+import com.example.finalproject.ui.theme.TwilightSurface
 
 @Composable
 fun RestockDialog(
@@ -55,78 +75,240 @@ fun RestockDialog(
 ) {
     var addedStockText by remember { mutableStateOf("10") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isInputFocused by remember { mutableStateOf(false) }
 
     val presetAmounts = listOf(5, 10, 20, 50)
+    val addedInt = addedStockText.toIntOrNull() ?: 0
+    val finalStock = product.stock + addedInt
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = DarkNavyContainerHigh,
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(CrimsonRed.copy(alpha = 0.20f)),
-                    contentAlignment = Alignment.Center
+    val inputBorderColor by animateColorAsState(
+        targetValue = if (isInputFocused) SunsetPeach else FrostedBorderBottom,
+        animationSpec = tween(200),
+        label = "restockInputBorder"
+    )
+    val inputContainerColor by animateColorAsState(
+        targetValue = if (isInputFocused) FrostedGlassFill else FrostedGlassFill.copy(alpha = 0.06f),
+        animationSpec = tween(200),
+        label = "restockInputContainer"
+    )
+    val inputIconScale by animateFloatAsState(
+        targetValue = if (isInputFocused) 1.12f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "restockIconScale"
+    )
+
+    Dialog(onDismissRequest = { if (!isSubmitting) onDismiss() }) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(TwilightSurface)
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(listOf(FrostedBorderTop, FrostedBorderBottom)),
+                    shape = RoundedCornerShape(24.dp)
+                )
+                .padding(22.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // ================= HEADER =================
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Inventory2,
-                        contentDescription = null,
-                        tint = CrimsonRed,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SunsetCoral.copy(alpha = 0.20f))
+                            .border(1.dp, SunsetCoral.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Inventory2,
+                            contentDescription = null,
+                            tint = SunsetPeach,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Restock Cepat",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = product.name,
+                            fontSize = 12.sp,
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                Column {
-                    Text(
-                        text = "Restock Cepat",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = WarmCream
-                    )
-                    Text(
-                        text = product.name,
-                        fontSize = 12.sp,
-                        color = WarmCream.copy(alpha = 0.70f),
-                        maxLines = 1
-                    )
-                }
-            }
-        },
-        text = {
-            Column {
-                // Info stok saat ini & batas minimum
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // ================= INFO STOK SAAT INI =================
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(WarmCream.copy(alpha = 0.06f))
-                        .padding(12.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(FrostedGlassFill)
+                        .border(1.dp, FrostedBorderBottom, RoundedCornerShape(16.dp))
+                        .padding(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Stok Saat Ini", fontSize = 11.sp, color = WarmCream.copy(alpha = 0.6f))
+                            Text("Stok Saat Ini", fontSize = 11.sp, color = TextMuted)
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${product.stock} pcs",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (product.stock <= product.minStock) ErrorBrightRed else SuccessEmerald
+                                color = when {
+                                    product.stock <= 0 -> CoralRose
+                                    product.stock <= product.minStock -> AmberGold
+                                    else -> SageMint
+                                }
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Batas Minimum", fontSize = 11.sp, color = WarmCream.copy(alpha = 0.6f))
+                            Text("Batas Minimum", fontSize = 11.sp, color = TextMuted)
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${product.minStock} pcs",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = WarmCream
+                                color = TextPrimary
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // ================= LIVE FINAL STOCK PREVIEW =================
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(SageMint.copy(alpha = 0.12f))
+                        .border(1.dp, SageMint.copy(alpha = 0.36f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "${product.stock} pcs",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextSecondary
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = SageMint,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AnimatedContent(
+                                targetState = finalStock,
+                                transitionSpec = {
+                                    if (targetState > initialState) {
+                                        (slideInVertically(tween(180)) { it / 2 } + fadeIn(tween(180)))
+                                            .togetherWith(slideOutVertically(tween(140)) { -it / 2 } + fadeOut(tween(140)))
+                                    } else {
+                                        (slideInVertically(tween(180)) { -it / 2 } + fadeIn(tween(180)))
+                                            .togetherWith(slideOutVertically(tween(140)) { it / 2 } + fadeOut(tween(140)))
+                                    }
+                                },
+                                label = "finalStockAnim"
+                            ) { target ->
+                                Text(
+                                    text = "$target pcs",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = SageMint
+                                )
+                            }
+                            Text(
+                                text = " setelah restock",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = SageMint
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Pilih Jumlah Penambahan",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    presetAmounts.forEach { amount ->
+                        val isSelected = addedStockText == amount.toString()
+                        val shape = RoundedCornerShape(14.dp)
+                        val startBg by animateColorAsState(
+                            targetValue = if (isSelected) SunsetCoral else FrostedGlassFill,
+                            animationSpec = tween(180),
+                            label = "presetBgStart"
+                        )
+                        val endBg by animateColorAsState(
+                            targetValue = if (isSelected) SunsetPeach else FrostedGlassFill,
+                            animationSpec = tween(180),
+                            label = "presetBgEnd"
+                        )
+                        val chipBorder by animateColorAsState(
+                            targetValue = if (isSelected) SunsetPeach else FrostedBorderBottom,
+                            animationSpec = tween(180),
+                            label = "presetBorder"
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .bounceClick(pressScale = 0.92f) {
+                                    addedStockText = amount.toString()
+                                    errorMessage = null
+                                }
+                                .clip(shape)
+                                .background(Brush.horizontalGradient(listOf(startBg, endBg)))
+                                .border(1.dp, chipBorder, shape)
+                                .padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "+$amount",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) TextPrimary else TextSecondary
                             )
                         }
                     }
@@ -135,67 +317,50 @@ fun RestockDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Pilih Jumlah Penambahan",
+                    text = "Jumlah pcs yang ditambah",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = WarmCream
+                    color = if (isInputFocused) SunsetPeach else TextSecondary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Presets (+5, +10, +20, +50)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    presetAmounts.forEach { amount ->
-                        val isSelected = addedStockText == amount.toString()
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) CrimsonRed else WarmCream.copy(alpha = 0.08f))
-                                .border(
-                                    1.dp,
-                                    if (isSelected) CrimsonRed else WarmCream.copy(alpha = 0.15f),
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .clickable {
-                                    addedStockText = amount.toString()
-                                    errorMessage = null
-                                }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "+$amount",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = WarmCream
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Input Custom Jumlah
                 OutlinedTextField(
                     value = addedStockText,
                     onValueChange = {
                         addedStockText = it.filter { ch -> ch.isDigit() }
                         errorMessage = null
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Jumlah pcs yang ditambah", color = WarmCream.copy(alpha = 0.70f)) },
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isInputFocused = it.isFocused },
+                    placeholder = {
+                        Text(
+                            text = "Masukkan jumlah pcs (misal: 10)",
+                            color = TextMuted,
+                            fontSize = 13.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = if (isInputFocused) SunsetPeach else TextSecondary,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .scale(inputIconScale)
+                        )
+                    },
+                    shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WarmCream,
-                        unfocusedTextColor = WarmCream,
-                        focusedBorderColor = CrimsonRed,
-                        unfocusedBorderColor = WarmCream.copy(alpha = 0.20f),
-                        cursorColor = CrimsonRed
+                        focusedContainerColor = inputContainerColor,
+                        unfocusedContainerColor = inputContainerColor,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary,
+                        focusedBorderColor = inputBorderColor,
+                        unfocusedBorderColor = inputBorderColor,
+                        cursorColor = SunsetCoral
                     )
                 )
 
@@ -203,48 +368,46 @@ fun RestockDialog(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = errorMessage.orEmpty(),
-                        color = ErrorBrightRed,
+                        color = CoralRose,
                         fontSize = 11.sp
                     )
                 }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val amount = addedStockText.toIntOrNull() ?: 0
-                    if (amount <= 0) {
-                        errorMessage = "Jumlah penambahan harus lebih dari 0."
-                        return@Button
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // ================= ACTION BUTTONS =================
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = onDismiss,
+                        enabled = !isSubmitting,
+                        modifier = Modifier.weight(0.36f)
+                    ) {
+                        Text("Batal", color = TextSecondary, fontWeight = FontWeight.SemiBold)
                     }
-                    onConfirmRestock(amount)
-                },
-                enabled = !isSubmitting,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CrimsonRed,
-                    contentColor = WarmCream
-                )
-            ) {
-                if (isSubmitting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = WarmCream,
-                        strokeWidth = 2.dp
+
+                    ShimmerCtaButton(
+                        text = "Tambah Stok",
+                        loadingText = "Memproses...",
+                        icon = Icons.Rounded.Add,
+                        isLoading = isSubmitting,
+                        enabled = !isSubmitting,
+                        height = 48.dp,
+                        onClick = {
+                            val amount = addedStockText.toIntOrNull() ?: 0
+                            if (amount <= 0) {
+                                errorMessage = "Jumlah penambahan harus lebih dari 0."
+                                return@ShimmerCtaButton
+                            }
+                            onConfirmRestock(amount)
+                        },
+                        modifier = Modifier.weight(0.64f)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Memproses...")
-                } else {
-                    Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Tambah Stok")
                 }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
-                Text("Batal", color = WarmCream.copy(alpha = 0.70f))
-            }
         }
-    )
+    }
 }
