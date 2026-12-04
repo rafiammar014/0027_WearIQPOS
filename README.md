@@ -10,7 +10,7 @@
 
 > **Repositori Terkait:**
 > - Aplikasi Android: [`rafiammar014/0027_WearIQPOS`](https://github.com/rafiammar014/0027_WearIQPOS.git)
-> - Backend REST API (Node.js + PostgreSQL + Multi-Model AI): `0027_API_WearIQPOS` (Port `8000`)
+> - Backend REST API (Node.js + PostgreSQL + Multi-Model AI): [https://github.com/rafiammar014/0027_API_WearIQPOS](https://github.com/rafiammar014/0027_API_WearIQPOS) (Port `8000`)
 
 ---
 
@@ -101,25 +101,25 @@ app/src/main/java/com/example/finalproject/
 
 Berikut adalah linimasa pengembangan proyek **WearIQ POS** yang direkonstruksi secara riil berdasarkan riwayat git commit:
 
-📅 **Minggu 1 (11 November 2026 - 14 November 2026)**
+📅 **Minggu 1 / Pertemuan 9–10 (11 November 2026 - 14 November 2026)**
 - **Inisialisasi & Setup Proyek** (`8a395e0`, `1ae399e`, `12a95d3`): Initial commit, konfigurasi dependensi Compose/Retrofit/Navigation/DataStore, pengaturan `deviceManager`, dan kerangka awal `AiInsightViewModel`.
 - **Pondasi Data, Storage & Networking** (`11b844a`, `df40dbc`, `4bff624`): Pembuatan model data bisnis, `ApiClient` & interceptor autentikasi, `TokenManager` (DataStore), `FileStorageHelper`, `WearIqRepository`, serta kerangka navigasi dan layar awal (`Auth`, `Dashboard`, `Catalog`, `POS`, `Restock`, `AiInsight`).
 - **Dokumen PRD & Backend Awal** (`e9aa51e`, `c948923`, `1c79e36`): Penyusunan `PRD.md`, pembuatan backend REST API Node.js + PostgreSQL + Google Gemini API, implementasi awal Login-Register dengan tema 60-30-10, serta `HostFallbackInterceptor` (`127.0.0.1` & `10.0.2.2`).
 
-📅 **Minggu 2 (19 November 2026)**
+📅 **Minggu 2 / Pertemuan 11–12 (19 November 2026)**
 - **Pembaruan Spesifikasi Arsitektur** (`825ffbe`): Pembaruan `PRD.md` dengan rincian skema relasional, kontrak endpoint, dan strategi demo.
 - **Sistem Tema & Redesign Layar Inti** (`47a390d`, `f81acb3`, `77c5be2`, `31fcc81`): Implementasi sistem tema Dark Navy + Glassmorphism (`GlassCard`), redesign halaman `Auth` dengan *segmented pill*, penerapan *Asymmetric Bento Grid* & *persistent floating bottom bar* di `Dashboard`, serta dukungan *scrollable gesture* dan optimasi koneksi API client.
 
-📅 **Minggu 3 (25 November 2026 - 26 November 2026)**
+📅 **Minggu 3 / Pertemuan 13–14 (25 November 2026 - 26 November 2026)**
 - **Skema DB & Keamanan Backend API** (`af4c359`, `20d8a49`, `eb140e2`, `3255b29`, `09894f9`): Migrasi kolom `is_active` PostgreSQL & templat `.env`, implementasi refresh token JWT + validasi akun aktif + logout, proteksi RBAC `OWNER`, *soft delete* produk/user, serta endpoint dashboard, transaksi atomik WIB, ekspor CSV, dan Multi-Model AI failover.
 - **Layer Data & Auto-Refresh JWT Android** (`b55c309`, `98c4b93`): Pembaruan model data, formatter Rupiah/WIB, penyimpanan foto & CSV lokal, serta implementasi `TokenAuthenticator` untuk auto-refresh HTTP `401`.
 - **Implementasi Penuh Seluruh Modul Layar & RBAC** (`ecfe381`, `facac01`, `b2cb2ad`, `a9ae359`, `fbbd50a`, `0b0d330`, `97881d5`): Penyambungan data real-time & *pull-to-refresh* di `DashboardScreen`, CRUDS `Catalog` + `CategoryManagerSheet` + `RestockScreen`, kasir `POS` + `CartCheckoutBottomSheet` + `ReceiptScreen` (PDF/TXT), `TransactionHistory` + arsip `SalesReport` (`CsvTableViewerSheet`), `UserManagement` + `AiInsightScreen`, pembersihan tombol demo Auth, serta proteksi rute RBAC & auto-logout di `NavGraph`.
 - **Pemisahan Repositori Backend** (`11830c0`): Pemisahan `weariq-backend` ke repositori terpisah `0027_API_WearIQPOS`.
 
-📅 **Minggu 4 (3 Desember 2026)**
+📅 **Minggu 4 / Pertemuan 15–16 (3 Desember 2026)**
 - **Sistem Desain Uixiqbal & Kontrol Animasi** (`73d1a79`): Pembaruan palet **Uixiqbal** (*Twilight Navy*, *Sunset Coral*, *Sunset Peach*, *Sky Azure*), `UixiqbalScenicHeader` beranimasi (`SUNSET` & `MOONLIGHT`), dan `AnimatedControls` (`bounceClick`, `bouncePress`, `AnimatedSearchBar`, `ShimmerCtaButton`).
 - **Perombakan UI/UX & Micro-Interaction Seluruh Layar** (`fc7d9da`, `30e1bfe`, `a1f120d`, `e4937b5`): Penyempurnaan `AuthScreen`, `DashboardScreen`, *Floating Bottom Dock*, `PosScreen`, `CartCheckoutBottomSheet`, `TransactionHistoryScreen`, `ReceiptScreen`, `CatalogScreen`, `ProductFormSheet` (*live profit margin preview*), `RestockDialog` (*live final stock preview*), `CategoryManagerSheet`, `RestockScreen` (*sliding segmented pill* & *stock progress bar*), `AiInsightScreen`, `SalesReportScreen`, dan `UserManagementScreen` serta penghapusan seluruh *layout overlap*.
-- **Dokumentasi Lengkap Aplikasi & README** (`6659069`): Penambahan `DOKUMENTASI_WEARIQ_POS.md` (20 tangkapan layar aplikasi + rincian fungsi seluruh modul) serta penyusunan `README.md` proyek.
+- **Dokumentasi Lengkap Aplikasi & README** (`6659069`, `bfca512`): Penambahan `DOKUMENTASI_WEARIQ_POS.md` (20 tangkapan layar aplikasi + rincian fungsi seluruh modul) serta penyusunan `README.md` proyek.
 
 ---
 
