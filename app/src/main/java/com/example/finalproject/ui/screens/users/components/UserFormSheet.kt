@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.User
 import com.example.finalproject.ui.components.GlassIconButton
-import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.ShimmerCtaButton
 import com.example.finalproject.ui.components.UixiqbalFilterChip
 import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
@@ -407,7 +405,12 @@ fun UserFormSheet(
                     )
                 }
 
-                SunsetPillButton(
+                ShimmerCtaButton(
+                    text = if (isEdit) "Simpan Perubahan" else "Simpan Staf",
+                    isLoading = isSaving,
+                    loadingText = "Menyimpan...",
+                    enabled = !isSaving,
+                    height = 50.dp,
                     onClick = {
                         val trimmedName = fullName.trim()
                         val trimmedUsername = username.trim()
@@ -447,24 +450,8 @@ fun UserFormSheet(
                             )
                         }
                     },
-                    enabled = !isSaving,
                     modifier = Modifier.weight(1.4f)
-                ) {
-                    if (isSaving) {
-                        CircularProgressIndicator(
-                            color = TextPrimary,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Menyimpan...", fontWeight = FontWeight.Bold)
-                    } else {
-                        Text(
-                            text = if (isEdit) "Simpan Perubahan" else "Simpan Staf",
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                )
             }
         }
     }

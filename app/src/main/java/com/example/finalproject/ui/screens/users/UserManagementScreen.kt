@@ -2,7 +2,6 @@ package com.example.finalproject.ui.screens.users
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,24 +23,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -56,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.finalproject.data.model.User
 import com.example.finalproject.ui.components.AmbientBackground
+import com.example.finalproject.ui.components.AnimatedSearchBar
 import com.example.finalproject.ui.components.GlassCard
 import com.example.finalproject.ui.components.GlassIconButton
 import com.example.finalproject.ui.components.ScenicVariant
@@ -72,6 +68,7 @@ import com.example.finalproject.ui.components.SunsetPillButton
 import com.example.finalproject.ui.components.UixiqbalFilterChip
 import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.WearIqSnackbarHost
+import com.example.finalproject.ui.components.bounceClick
 import com.example.finalproject.ui.screens.users.components.UserFormSheet
 import com.example.finalproject.ui.theme.AmberGold
 import com.example.finalproject.ui.theme.CoralRose
@@ -82,7 +79,6 @@ import com.example.finalproject.ui.theme.SageMint
 import com.example.finalproject.ui.theme.SkyAzure
 import com.example.finalproject.ui.theme.SunsetCoral
 import com.example.finalproject.ui.theme.SunsetPeach
-import com.example.finalproject.ui.theme.TextMuted
 import com.example.finalproject.ui.theme.TextPrimary
 import com.example.finalproject.ui.theme.TextSecondary
 import com.example.finalproject.ui.theme.TwilightNavy
@@ -134,7 +130,8 @@ fun UserManagementScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     UixiqbalScenicHeader(
                         variant = ScenicVariant.MOONLIGHT,
-                        height = 240.dp,
+                        height = 220.dp,
+                        showMoon = false,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
 
@@ -190,13 +187,13 @@ fun UserManagementScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
-                                        .clickable {
+                                        .bounceClick(pressScale = 0.92f) {
                                             editing = null
                                             vm.clearFormError()
                                             showForm = true
-                                        },
+                                        }
+                                        .clip(CircleShape)
+                                        .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach))),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -218,47 +215,11 @@ fun UserManagementScreen(
                                 .padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            OutlinedTextField(
-                                value = state.query,
-                                onValueChange = vm::setQuery,
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = {
-                                    Text(
-                                        text = "Cari nama, username, atau email...",
-                                        color = TextMuted,
-                                        fontSize = 13.sp
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Search,
-                                        contentDescription = null,
-                                        tint = TextSecondary
-                                    )
-                                },
-                                trailingIcon = {
-                                    if (state.query.isNotEmpty()) {
-                                        IconButton(onClick = { vm.setQuery("") }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Close,
-                                                contentDescription = "Hapus Pencarian",
-                                                tint = TextSecondary,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                },
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = TextPrimary,
-                                    unfocusedTextColor = TextPrimary,
-                                    focusedBorderColor = SkyAzure,
-                                    unfocusedBorderColor = FrostedBorderBottom,
-                                    focusedContainerColor = FrostedGlassFill,
-                                    unfocusedContainerColor = FrostedGlassFill,
-                                    cursorColor = SunsetCoral
-                                )
+                            AnimatedSearchBar(
+                                query = state.query,
+                                onQueryChange = vm::setQuery,
+                                placeholder = "Cari nama, username, atau email...",
+                                focusAccentColor = SkyAzure
                             )
 
                             Row(
@@ -599,9 +560,15 @@ private fun UserStaffCard(
                 Box(
                     modifier = Modifier
                         .size(46.dp)
+                        .shadow(
+                            elevation = 10.dp,
+                            shape = CircleShape,
+                            ambientColor = roleColor.copy(alpha = 0.45f),
+                            spotColor = roleColor.copy(alpha = 0.45f)
+                        )
                         .clip(CircleShape)
                         .background(roleColor.copy(alpha = 0.16f))
-                        .border(1.dp, roleColor.copy(alpha = 0.42f), CircleShape),
+                        .border(1.5.dp, roleColor.copy(alpha = 0.52f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -670,12 +637,14 @@ private fun UserStaffCard(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IconButton(
-                    onClick = onEdit,
+                Box(
                     modifier = Modifier
                         .size(38.dp)
+                        .bounceClick(pressScale = 0.90f, onClick = onEdit)
                         .clip(RoundedCornerShape(12.dp))
                         .background(FrostedGlassFill)
+                        .border(1.dp, FrostedBorderBottom, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
@@ -686,12 +655,14 @@ private fun UserStaffCard(
                 }
 
                 if (user.id.isNotBlank()) {
-                    IconButton(
-                        onClick = onDelete,
+                    Box(
                         modifier = Modifier
                             .size(38.dp)
+                            .bounceClick(pressScale = 0.90f, onClick = onDelete)
                             .clip(RoundedCornerShape(12.dp))
                             .background(CoralRose.copy(alpha = 0.14f))
+                            .border(1.dp, CoralRose.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Delete,
