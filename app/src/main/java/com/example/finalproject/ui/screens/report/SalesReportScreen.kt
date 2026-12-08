@@ -3,7 +3,6 @@ package com.example.finalproject.ui.screens.report
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -65,10 +63,11 @@ import com.example.finalproject.ui.components.AmbientBackground
 import com.example.finalproject.ui.components.GlassCard
 import com.example.finalproject.ui.components.GlassIconButton
 import com.example.finalproject.ui.components.ScenicVariant
-import com.example.finalproject.ui.components.SunsetPillButton
+import com.example.finalproject.ui.components.ShimmerCtaButton
 import com.example.finalproject.ui.components.UixiqbalFilterChip
 import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.WearIqSnackbarHost
+import com.example.finalproject.ui.components.bounceClick
 import com.example.finalproject.ui.screens.report.components.CsvTableViewerSheet
 import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
@@ -134,7 +133,8 @@ fun SalesReportScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     UixiqbalScenicHeader(
                         variant = ScenicVariant.MOONLIGHT,
-                        height = 240.dp,
+                        height = 220.dp,
+                        showMoon = false,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
 
@@ -298,37 +298,14 @@ fun SalesReportScreen(
 
                                 Spacer(modifier = Modifier.height(18.dp))
 
-                                SunsetPillButton(
-                                    onClick = { viewModel.exportSalesReport(uiState.selectedPeriod) },
+                                ShimmerCtaButton(
+                                    text = "Ekspor Laporan CSV",
+                                    icon = Icons.Rounded.FileDownload,
+                                    isLoading = uiState.isExporting,
+                                    loadingText = "Mengekspor Laporan CSV...",
                                     enabled = !uiState.isExporting,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    if (uiState.isExporting) {
-                                        CircularProgressIndicator(
-                                            color = TextPrimary,
-                                            strokeWidth = 2.dp,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            text = "Mengekspor Laporan CSV...",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Rounded.FileDownload,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(19.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Ekspor Laporan CSV",
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
+                                    onClick = { viewModel.exportSalesReport(uiState.selectedPeriod) }
+                                )
                             }
                         }
 
@@ -539,7 +516,7 @@ private fun CsvArchiveFileCard(
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !isReading, onClick = onOpen),
+            .bounceClick(enabled = !isReading, pressScale = 0.97f, onClick = onOpen),
         shape = RoundedCornerShape(22.dp)
     ) {
         Column(
@@ -598,12 +575,14 @@ private fun CsvArchiveFileCard(
                     }
                 }
 
-                IconButton(
-                    onClick = onDelete,
+                Box(
                     modifier = Modifier
                         .size(38.dp)
+                        .bounceClick(pressScale = 0.90f, onClick = onDelete)
                         .clip(RoundedCornerShape(12.dp))
                         .background(CoralRose.copy(alpha = 0.14f))
+                        .border(1.dp, CoralRose.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Delete,
@@ -620,10 +599,10 @@ private fun CsvArchiveFileCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(42.dp)
+                    .bounceClick(enabled = !isReading, pressScale = 0.97f, onClick = onOpen)
                     .clip(RoundedCornerShape(16.dp))
                     .background(SkyAzure.copy(alpha = 0.16f))
-                    .border(1.dp, SkyAzure.copy(alpha = 0.38f), RoundedCornerShape(16.dp))
-                    .clickable(enabled = !isReading, onClick = onOpen),
+                    .border(1.dp, SkyAzure.copy(alpha = 0.38f), RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Row(

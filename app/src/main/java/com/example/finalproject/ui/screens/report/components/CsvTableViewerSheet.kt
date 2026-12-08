@@ -43,6 +43,7 @@ import com.example.finalproject.data.model.ParsedCsvReport
 import com.example.finalproject.ui.components.GlassCard
 import com.example.finalproject.ui.components.GlassIconButton
 import com.example.finalproject.ui.theme.AmberGold
+import com.example.finalproject.ui.theme.DeepCobalt
 import com.example.finalproject.ui.theme.FrostedBorderBottom
 import com.example.finalproject.ui.theme.FrostedGlassCard
 import com.example.finalproject.ui.theme.FrostedGlassFill
@@ -237,10 +238,10 @@ fun CsvTableViewerSheet(
                             .fillMaxWidth()
                             .horizontalScroll(horizontalScrollState)
                     ) {
-                        // Header Tabel Editorial Kontras
+                        // Header Tabel Tema Gelap Uixiqbal
                         Row(
                             modifier = Modifier
-                                .background(TextPrimary)
+                                .background(DeepCobalt.copy(alpha = 0.85f))
                                 .padding(horizontal = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -249,8 +250,8 @@ fun CsvTableViewerSheet(
                                 Text(
                                     text = headerText,
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TwilightNavy,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
@@ -259,6 +260,11 @@ fun CsvTableViewerSheet(
                                 )
                             }
                         }
+
+                        HorizontalDivider(
+                            color = SkyAzure.copy(alpha = 0.45f),
+                            thickness = 1.dp
+                        )
 
                         // Baris Transaksi (LazyColumn Vertical Scroll)
                         LazyColumn(
