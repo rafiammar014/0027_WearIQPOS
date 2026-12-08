@@ -38,7 +38,7 @@ Aplikasi menegakkan **Role-Based Access Control (RBAC)** pada **dua lapis**: pen
 | Fitur / Modul | `OWNER` | `KASIR` |
 | :--- | :---: | :---: |
 | **Autentikasi (Login, Register & Refresh JWT)** | Ya | Ya |
-| **Dashboard Omzet & Ringkasan Harian** | Penuh (Seluruh Toko) | Terbatas (Shift Sendiri) |
+| **Dashboard Omzet & Ringkasan Harian** | Penuh (Seluruh Toko) | Terbatas (tanpa AI Banner & Akses Khusus Owner) |
 | **Kasir / Point of Sale (`PosScreen` & `CartCheckoutBottomSheet`)** | Penuh | Penuh |
 | **Riwayat Transaksi & Struk Digital (PDF & TXT)** | Penuh + Pembatalan Atomik | Lihat, Cari, Edit Catatan & Cetak Struk |
 | **Katalog Produk & Varian (CRUDS + Foto Lokal JPG/PNG)** | Penuh + Harga Modal & Margin | Lihat & Cari (`harga_modal` tersembunyi) |

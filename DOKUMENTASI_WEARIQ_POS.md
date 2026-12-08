@@ -10,13 +10,13 @@ Dokumentasi ini disusun berdasarkan implementasi aktual pada kode sumber proyek 
 | :--- | :--- |
 | **Platform & SDK** | Android Native (Kotlin), Jetpack Compose + Material 3, `minSdk = 30`, `targetSdk = 37`, `compileSdk = 37` |
 | **Pola Arsitektur** | MVVM (`Screen` + `ViewModel` + `WearIqRepository`), State reaktif via `StateFlow`, one-time event via `Channel` / `SharedFlow` |
-| **Navigasi** | Navigation Compose (`WearIqNavGraph`, `Screen`) dengan transisi `fadeIn`/`fadeOut` 200ms di atas kanvas solid `#0B132B` |
+| **Navigasi** | Navigation Compose (`WearIqNavGraph`, `Screen`) dengan transisi `fadeIn`/`fadeOut` 200ms di atas kanvas solid `TwilightNavy` (`#0D1B2A`) |
 | **Networking** | Retrofit2 + OkHttp3 + Gson (`ApiClient`, `ApiService`) |
 | **Konektivitas Otomatis** | `HostFallbackInterceptor` memprioritaskan `127.0.0.1` (`adb reverse tcp:8000 tcp:8000`) lalu fallback ke `10.0.2.2:8000/api/` |
 | **Autentikasi JWT** | `AuthInterceptor` menyisipkan `Bearer <access_token>`; `TokenAuthenticator` otomatis refresh via `POST /api/auth/refresh` saat HTTP `401` (maks. 1x retry, lalu auto-logout via `sessionExpiredEvent`) |
 | **Timeout AI** | `aiApiService` menggunakan `readTimeout(50, TimeUnit.SECONDS)` untuk mendukung proses multi-agent failover |
 | **Penyimpanan Lokal** | `DataStore Preferences` (`TokenManager` untuk token & profil sesi) dan Internal File Storage (`FileStorageHelper` di `Context.filesDir`: `product_images/`, `receipts/`, `reports/`) |
-| **Sistem Desain Visual** | Dark Navy (`#0B132B` / `#111B36`), Warm Cream (`#F5EFE6`), Crimson Red (`#E63946`), Glassmorphism (`GlassCard`, `AmbientBackground`, `WearIqSnackbarHost`) |
+| **Sistem Desain Visual** | Uixiqbal (`TwilightNavy #0D1B2A`, `TwilightSurface #15263C`, `SunsetCoral #FF6B4A`, `SunsetPeach #FF9666`, `SkyAzure #38BDF8`), Glassmorphism (`GlassCard`, `AmbientBackground`, `UixiqbalScenicHeader`, `WearIqSnackbarHost`) |
 
 ---
 
