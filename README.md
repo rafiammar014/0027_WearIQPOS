@@ -116,10 +116,12 @@ Berikut adalah linimasa pengembangan proyek **WearIQ POS** yang direkonstruksi s
 - **Implementasi Penuh Seluruh Modul Layar & RBAC** (`ecfe381`, `facac01`, `b2cb2ad`, `a9ae359`, `fbbd50a`, `0b0d330`, `97881d5`): Penyambungan data real-time & *pull-to-refresh* di `DashboardScreen`, CRUDS `Catalog` + `CategoryManagerSheet` + `RestockScreen`, kasir `POS` + `CartCheckoutBottomSheet` + `ReceiptScreen` (PDF/TXT), `TransactionHistory` + arsip `SalesReport` (`CsvTableViewerSheet`), `UserManagement` + `AiInsightScreen`, pembersihan tombol demo Auth, serta proteksi rute RBAC & auto-logout di `NavGraph`.
 - **Pemisahan Repositori Backend** (`11830c0`): Pemisahan `weariq-backend` ke repositori terpisah `0027_API_WearIQPOS`.
 
-📅 **Minggu 4 / Pertemuan 15–16 (3 Desember 2026)**
+📅 **Minggu 4 / Pertemuan 15–16 (3 Desember 2026 - 8 Desember 2026)**
 - **Sistem Desain Uixiqbal & Kontrol Animasi** (`73d1a79`): Pembaruan palet **Uixiqbal** (*Twilight Navy*, *Sunset Coral*, *Sunset Peach*, *Sky Azure*), `UixiqbalScenicHeader` beranimasi (`SUNSET` & `MOONLIGHT`), dan `AnimatedControls` (`bounceClick`, `bouncePress`, `AnimatedSearchBar`, `ShimmerCtaButton`).
 - **Perombakan UI/UX & Micro-Interaction Seluruh Layar** (`fc7d9da`, `30e1bfe`, `a1f120d`, `e4937b5`): Penyempurnaan `AuthScreen`, `DashboardScreen`, *Floating Bottom Dock*, `PosScreen`, `CartCheckoutBottomSheet`, `TransactionHistoryScreen`, `ReceiptScreen`, `CatalogScreen`, `ProductFormSheet` (*live profit margin preview*), `RestockDialog` (*live final stock preview*), `CategoryManagerSheet`, `RestockScreen` (*sliding segmented pill* & *stock progress bar*), `AiInsightScreen`, `SalesReportScreen`, dan `UserManagementScreen` serta penghapusan seluruh *layout overlap*.
 - **Dokumentasi Lengkap Aplikasi & README** (`6659069`, `bfca512`): Penambahan `DOKUMENTASI_WEARIQ_POS.md` (20 tangkapan layar aplikasi + rincian fungsi seluruh modul) serta penyusunan `README.md` proyek.
+- **Penyelarasan Dokumentasi & Unit Test Utilitas** (`ba749c1`, `29df10d`): Pembaruan tautan repositori backend & label pertemuan PAM 2026 di `README.md`, penyelarasan palet Uixiqbal & RBAC pada `DOKUMENTASI_WEARIQ_POS.md`, serta penambahan unit test utilitas (`CurrencyFormatter`, `DateFormatter`, `ProductVariant`).
+- **Gelombang Akhir Penyempurnaan UI/UX Uixiqbal** (`1302365`, `df62d22`, `9233551`, `b2e081a`): Penerapan `ShimmerCtaButton`, `AnimatedSearchBar`, `bounceClick`, top status bar scrim, tema gelap header tabel CSV, dan penghapusan bulan sabit tumpang-tindih pada `AiInsightScreen`, `UserManagementScreen`, `SalesReportScreen`, serta `TransactionHistoryScreen`.
 
 ---
 
