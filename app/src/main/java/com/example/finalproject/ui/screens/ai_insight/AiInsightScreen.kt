@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -91,6 +90,7 @@ import com.example.finalproject.ui.components.bouncePress
 import com.example.finalproject.ui.theme.CoralRose
 import com.example.finalproject.ui.theme.DeepRedContainer
 import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
 import com.example.finalproject.ui.theme.FrostedGlassCard
 import com.example.finalproject.ui.theme.FrostedGlassFill
 import com.example.finalproject.ui.theme.SageMint
@@ -168,7 +168,7 @@ fun AiInsightScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
@@ -192,17 +192,21 @@ fun AiInsightScreen(
                                     )
                                 }
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "WearIQ AI Insights",
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = TextPrimary
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = "Analisis cerdas data 30 hari • Multi-Agent AI",
                                         fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -239,13 +243,17 @@ fun AiInsightScreen(
                                         )
                                         Spacer(modifier = Modifier.height(10.dp))
 
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
                                             val types = listOf(
                                                 "RESTOCK_PREDICTION" to "Prediksi Restock",
                                                 "BESTSELLER_TREND" to "Tren Terlaris",
                                                 "REVENUE_SUMMARY" to "Ringkasan Omzet"
                                             )
-                                            items(types) { (value, label) ->
+                                            types.forEach { (value, label) ->
                                                 UixiqbalFilterChip(
                                                     label = label,
                                                     selected = selectedType == value,
@@ -265,14 +273,18 @@ fun AiInsightScreen(
                                         )
                                         Spacer(modifier = Modifier.height(10.dp))
 
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
                                             val providers = listOf(
                                                 "AUTO" to "Otomatis (Cadangan)",
                                                 "GEMINI_1" to "Gemini 1",
                                                 "GEMINI_2" to "Gemini 2",
                                                 "OPENAI" to "OpenAI"
                                             )
-                                            items(providers) { (value, label) ->
+                                            providers.forEach { (value, label) ->
                                                 UixiqbalFilterChip(
                                                     label = label,
                                                     selected = s.selectedProvider == value,
@@ -338,14 +350,18 @@ fun AiInsightScreen(
                                         focusAccentColor = SoftLavender
                                     )
 
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
                                         val filterOptions = listOf(
                                             null to "Semua",
                                             "RESTOCK_PREDICTION" to "Restock",
                                             "BESTSELLER_TREND" to "Terlaris",
                                             "REVENUE_SUMMARY" to "Omzet"
                                         )
-                                        items(filterOptions) { (value, label) ->
+                                        filterOptions.forEach { (value, label) ->
                                             UixiqbalFilterChip(
                                                 label = label,
                                                 selected = s.filter == value,
@@ -460,7 +476,17 @@ fun AiInsightScreen(
             containerColor = TwilightSurface,
             contentColor = TextPrimary,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            dragHandle = { BottomSheetDefaults.DragHandle(color = TextMuted.copy(alpha = 0.45f)) }
+            contentWindowInsets = { WindowInsets(0) },
+            dragHandle = {
+                Box(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .padding(top = 12.dp, bottom = 8.dp)
+                        .size(width = 44.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(FrostedBorderTop)
+                )
+            }
         ) {
             Column(
                 modifier = Modifier
