@@ -177,7 +177,7 @@ fun ProductFormSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp),
+                    .padding(top = 4.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -304,12 +304,19 @@ fun ProductFormSheet(
                 color = TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
+            val uniqueCategories = remember(categories, selectedCategoryId) {
+                categories
+                    .groupBy { it.name.trim().lowercase() }
+                    .values
+                    .map { group -> group.firstOrNull { it.id == selectedCategoryId } ?: group.first() }
+            }
+
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                categories.forEach { cat ->
+                uniqueCategories.forEach { cat ->
                     val isSelected = cat.id == selectedCategoryId
                     val chipShape = RoundedCornerShape(16.dp)
                     val chipBgStart by animateColorAsState(
