@@ -160,7 +160,7 @@ fun UserManagementScreen(
                                     onClick = onBack
                                 )
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Manajemen Staf",
                                         fontSize = 20.sp,
@@ -172,7 +172,9 @@ fun UserManagementScreen(
                                     Text(
                                         text = "${state.users.size} akun terdaftar",
                                         fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
