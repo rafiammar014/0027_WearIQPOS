@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finalproject.data.model.Transaction
@@ -146,6 +147,7 @@ fun ReceiptScreen(
                     UixiqbalScenicHeader(
                         variant = ScenicVariant.MOONLIGHT,
                         height = 240.dp,
+                        showMoon = false,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
 
@@ -175,7 +177,13 @@ fun ReceiptScreen(
                                 text = "Struk Pembelian Digital",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 8.dp)
                             )
 
                             GlassIconButton(
