@@ -171,7 +171,7 @@ fun TransactionHistoryScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
                                 modifier = Modifier.weight(1f),
@@ -184,7 +184,7 @@ fun TransactionHistoryScreen(
                                     onClick = onBack
                                 )
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Riwayat Transaksi",
                                         fontSize = 20.sp,
@@ -196,7 +196,9 @@ fun TransactionHistoryScreen(
                                     Text(
                                         text = "Daftar struk & catatan penjualan toko",
                                         fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -632,7 +634,7 @@ private fun TransactionHistoryCard(
             // ================= HEADER KARTU =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -640,7 +642,9 @@ private fun TransactionHistoryCard(
                         text = transaction.invoiceNumber,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     Spacer(modifier = Modifier.height(5.dp))
@@ -648,7 +652,9 @@ private fun TransactionHistoryCard(
                     Text(
                         text = DateFormatter.formatIsoToIndonesian(transaction.createdAt),
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = TextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -754,6 +760,7 @@ private fun TransactionHistoryCard(
 
             // ================= INFO PELANGGAN & KASIR =================
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -767,7 +774,10 @@ private fun TransactionHistoryCard(
                     text = transaction.customerName ?: "Pelanggan Umum",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
 
                 if (!transaction.cashierName.isNullOrBlank()) {
@@ -779,7 +789,10 @@ private fun TransactionHistoryCard(
                     Text(
                         text = "Kasir: ${transaction.cashierName}",
                         fontSize = 11.sp,
-                        color = TextMuted
+                        color = TextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
             }
@@ -800,7 +813,7 @@ private fun TransactionHistoryCard(
                         transaction.items.take(2).forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(
@@ -826,7 +839,8 @@ private fun TransactionHistoryCard(
                                 Text(
                                     text = formatRupiah(item.subtotal),
                                     fontSize = 11.sp,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -885,10 +899,10 @@ private fun TransactionHistoryCard(
             // ================= FOOTER KARTU =================
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Total Penjualan",
                         fontSize = 11.sp,
@@ -903,7 +917,10 @@ private fun TransactionHistoryCard(
                             text = formatRupiah(transaction.totalAmount),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
 
                         Box(
@@ -916,7 +933,8 @@ private fun TransactionHistoryCard(
                                 text = "${transaction.items.sumOf { it.quantity }} Pcs",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                maxLines = 1
                             )
                         }
                     }
