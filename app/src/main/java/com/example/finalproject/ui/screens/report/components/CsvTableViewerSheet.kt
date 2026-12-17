@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -45,6 +47,7 @@ import com.example.finalproject.ui.components.GlassIconButton
 import com.example.finalproject.ui.theme.AmberGold
 import com.example.finalproject.ui.theme.DeepCobalt
 import com.example.finalproject.ui.theme.FrostedBorderBottom
+import com.example.finalproject.ui.theme.FrostedBorderTop
 import com.example.finalproject.ui.theme.FrostedGlassCard
 import com.example.finalproject.ui.theme.FrostedGlassFill
 import com.example.finalproject.ui.theme.SageMint
@@ -95,7 +98,18 @@ fun CsvTableViewerSheet(
         sheetState = sheetState,
         containerColor = TwilightSurface,
         contentColor = TextPrimary,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        contentWindowInsets = { WindowInsets(0) },
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(top = 12.dp, bottom = 8.dp)
+                    .size(width = 44.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(FrostedBorderTop)
+            )
+        }
     ) {
         Column(
             modifier = Modifier
@@ -106,9 +120,11 @@ fun CsvTableViewerSheet(
         ) {
             // ================= HEADER SHEET =================
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
@@ -131,7 +147,7 @@ fun CsvTableViewerSheet(
                         )
                     }
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = report.fileName,
                             fontSize = 15.sp,
@@ -143,7 +159,9 @@ fun CsvTableViewerSheet(
                         Text(
                             text = "Pratinjau Tabel Laporan CSV Lokal",
                             fontSize = 11.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

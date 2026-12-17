@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -150,7 +150,7 @@ fun SalesReportScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
                                 modifier = Modifier.weight(1f),
@@ -163,7 +163,7 @@ fun SalesReportScreen(
                                     onClick = onBack
                                 )
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Arsip Laporan Lokal (CSV)",
                                         fontSize = 19.sp,
@@ -175,7 +175,9 @@ fun SalesReportScreen(
                                     Text(
                                         text = "Ekspor & baca tabel penjualan internal",
                                         fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -278,11 +280,12 @@ fun SalesReportScreen(
 
                                 Spacer(modifier = Modifier.height(16.dp))
 
-                                LazyRow(
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    items(PERIOD_OPTIONS) { (code, label) ->
+                                    PERIOD_OPTIONS.forEach { (code, label) ->
                                         UixiqbalFilterChip(
                                             label = label,
                                             selected = uiState.selectedPeriod == code,
