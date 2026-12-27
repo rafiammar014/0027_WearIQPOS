@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -230,9 +231,7 @@ fun AiInsightScreen(
                                 GlassCard(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(22.dp),
-                                    containerColor = SoftLavender.copy(alpha = 0.11f),
-                                    borderTopColor = SoftLavender.copy(alpha = 0.45f),
-                                    borderBottomColor = SoftLavender.copy(alpha = 0.14f)
+                                    containerColor = Color(0xFF1A223D)
                                 ) {
                                     Column(modifier = Modifier.padding(18.dp)) {
                                         Text(
@@ -567,20 +566,48 @@ fun AiInsightScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(FrostedGlassCard)
-                        .border(1.dp, FrostedBorderBottom, RoundedCornerShape(18.dp))
-                        .padding(18.dp)
-                ) {
-                    Text(
-                        text = selectedInsight.effectiveSummary.ifBlank { "Tidak ada konten analisis." },
-                        fontSize = 13.sp,
-                        lineHeight = 21.sp,
-                        color = TextPrimary
-                    )
+                // ================= VISUAL KPI, GRAFIK PRODUK TERLARIS & ACCORDION =================
+                val detailMetrics = remember(selectedInsight.id, selectedInsight.konteksDataJson) {
+                    parseInsightMetrics(selectedInsight)
+                }
+                val detailSections = remember(selectedInsight.id, selectedInsight.effectiveSummary) {
+                    parseInsightSections(selectedInsight.effectiveSummary)
+                }
+
+                if (detailMetrics.totalRevenue != null || detailMetrics.totalTransactions != null) {
+                    InsightKpiMetricsRow(metrics = detailMetrics)
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                if (detailMetrics.topProducts.isNotEmpty()) {
+                    InsightTopProductsChart(products = detailMetrics.topProducts)
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                if (detailSections.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        detailSections.forEachIndexed { idx, section ->
+                            InsightExpandableSection(
+                                section = section,
+                                initiallyExpanded = idx == 0 || section.isRecommendation
+                            )
+                        }
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(FrostedGlassCard)
+                            .padding(18.dp)
+                    ) {
+                        Text(
+                            text = selectedInsight.effectiveSummary.ifBlank { "Tidak ada konten analisis." },
+                            fontSize = 13.sp,
+                            lineHeight = 21.sp,
+                            color = TextPrimary
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -723,39 +750,31 @@ private fun AiInsightCard(
     item: AiInsight,
     onClick: () -> Unit
 ) {
+    val metrics = remember(item.id, item.konteksDataJson) { parseInsightMetrics(item) }
+    val previewSections = remember(item.id, item.effectiveSummary) { parseInsightSections(item.effectiveSummary) }
+    val primaryPreview = previewSections.firstOrNull()?.body ?: item.effectiveSummary
+
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .bounceClick(pressScale = 0.97f, onClick = onClick),
-        shape = RoundedCornerShape(22.dp)
+        shape = RoundedCornerShape(22.dp),
+        containerColor = Color(0xFF16263C)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.5.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                SoftLavender.copy(alpha = 0.78f),
-                                SkyAzure.copy(alpha = 0.45f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
-            Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(SoftLavender.copy(alpha = 0.18f))
-                            .border(1.dp, SoftLavender.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
@@ -765,98 +784,108 @@ private fun AiInsightCard(
                             color = SoftLavender
                         )
                     }
-
-                    if (item.effectiveCreatedAt.isNotBlank()) {
-                        Text(
-                            text = DateFormatter.formatIsoToIndonesian(item.effectiveCreatedAt),
-                            fontSize = 11.sp,
-                            color = TextMuted
-                        )
-                    }
+                    InsightLowStockPill(count = metrics.lowStockCount)
                 }
 
+                if (item.effectiveCreatedAt.isNotBlank()) {
+                    Text(
+                        text = DateFormatter.formatIsoToIndonesian(item.effectiveCreatedAt),
+                        fontSize = 10.sp,
+                        color = TextMuted
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = item.effectiveTitle.ifBlank { "Analisis WearIQ AI" },
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+
+            if (metrics.totalRevenue != null || metrics.totalTransactions != null) {
                 Spacer(modifier = Modifier.height(12.dp))
+                InsightKpiMetricsRow(metrics = metrics)
+            }
 
-                Text(
-                    text = item.effectiveTitle.ifBlank { "Analisis WearIQ AI" },
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
+            if (metrics.topProducts.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                InsightTopProductsChart(products = metrics.topProducts.take(2))
+            }
 
-                Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = item.effectiveSummary.ifBlank { "Ketuk untuk melihat hasil analisis lengkap." },
-                    fontSize = 12.sp,
-                    lineHeight = 19.sp,
-                    color = TextSecondary,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
-                )
+            Text(
+                text = primaryPreview.ifBlank { "Ketuk untuk melihat hasil analisis lengkap." },
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
-                if (!item.catatanOwner.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
-                            contentDescription = null,
-                            tint = SageMint,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = item.catatanOwner,
-                            fontSize = 11.sp,
-                            fontStyle = FontStyle.Italic,
-                            color = SageMint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+            if (!item.catatanOwner.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
+                        contentDescription = null,
+                        tint = SageMint,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = item.catatanOwner,
+                        fontSize = 11.sp,
+                        fontStyle = FontStyle.Italic,
+                        color = SageMint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+            }
 
-                Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(FrostedGlassFill)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = item.aiModelUsed?.let { "Model: $it" } ?: "WearIQ AI",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextSecondary
+                    )
+                }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(FrostedGlassFill)
-                            .border(1.dp, FrostedBorderBottom, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = item.aiModelUsed?.let { "Model: $it" } ?: "WearIQ AI",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextSecondary
-                        )
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Baca Selengkapnya",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SunsetPeach
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = null,
-                            tint = SunsetPeach,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
+                    Text(
+                        text = "Buka Detail",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SunsetPeach
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        tint = SunsetPeach,
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
             }
         }
