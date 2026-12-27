@@ -60,7 +60,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,12 +73,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Canvas
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.finalproject.data.model.RecentTransactionDto
 import com.example.finalproject.ui.components.AmbientBackground
 import com.example.finalproject.ui.components.GlassCard
 import com.example.finalproject.ui.components.ScenicVariant
 import com.example.finalproject.ui.components.ShimmerCtaButton
+import com.example.finalproject.ui.components.StaggeredAnimatedBox
 import com.example.finalproject.ui.components.UixiqbalScenicHeader
 import com.example.finalproject.ui.components.bounceClick
 import com.example.finalproject.ui.theme.AmberGold
@@ -173,100 +177,106 @@ fun DashboardScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                    contentPadding = PaddingValues(bottom = 128.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     // ================= 1. GREETING, HERO CARD OMZET & SEPARATE CTA =================
                     item(key = "hero_section") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onSizeChanged { headerItemHeightPx = it.height }
-                                .statusBarsPadding()
-                                .padding(horizontal = 20.dp)
-                        ) {
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            // Top Greeting & Logout
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                        StaggeredAnimatedBox(index = 0) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onSizeChanged { headerItemHeightPx = it.height }
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 20.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    val roleGreeting = if (isOwner) "Owner" else "Kasir"
-                                    Text(
-                                        text = "Selamat Bekerja, $roleGreeting",
-                                        fontSize = 13.sp,
-                                        color = TextSecondary,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                    Text(
-                                        text = "WearIQ Boutique",
-                                        fontSize = 24.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = TextPrimary,
-                                        letterSpacing = (-0.4).sp
-                                    )
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                    Text(
-                                        text = formattedToday,
-                                        fontSize = 12.sp,
-                                        color = TextSecondary.copy(alpha = 0.88f),
-                                        fontWeight = FontWeight.Medium
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Top Greeting & Logout
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        val roleGreeting = if (isOwner) "Owner" else "Kasir"
+                                        Text(
+                                            text = "Selamat Bekerja, $roleGreeting",
+                                            fontSize = 13.sp,
+                                            color = TextSecondary,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = "WearIQ Boutique",
+                                            fontSize = 24.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary,
+                                            letterSpacing = (-0.4).sp
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = formattedToday,
+                                            fontSize = 12.sp,
+                                            color = TextSecondary.copy(alpha = 0.88f),
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+
+                                    PressableCircleIconButton(
+                                        icon = Icons.AutoMirrored.Rounded.ExitToApp,
+                                        contentDescription = "Keluar Akun",
+                                        onClick = { viewModel.logout(onLogout) }
                                     )
                                 }
 
-                                PressableCircleIconButton(
-                                    icon = Icons.AutoMirrored.Rounded.ExitToApp,
-                                    contentDescription = "Keluar Akun",
-                                    onClick = { viewModel.logout(onLogout) }
+                                Spacer(modifier = Modifier.height(22.dp))
+
+                                // Warm Frosted Glass Hero Card Omzet + 7-Day Mini Chart
+                                HeroRevenueCard(
+                                    todayRevenue = summary.todayRevenue,
+                                    todayTxCount = summary.todayTxCount,
+                                    trendPercent = summary.trendPercent,
+                                    weeklySales = uiState.weeklySales,
+                                    onStartFirstSale = onNavigateToPos
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                // Separate Full Pill CTA "Buka Kasir (POS)"
+                                DashboardPosCtaButton(
+                                    onClick = onNavigateToPos
                                 )
                             }
-
-                            Spacer(modifier = Modifier.height(22.dp))
-
-                            // Warm Frosted Glass Hero Card Omzet (tanpa tombol di dalam)
-                            HeroRevenueCard(
-                                todayRevenue = summary.todayRevenue,
-                                todayTxCount = summary.todayTxCount,
-                                trendPercent = summary.trendPercent
-                            )
-
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // Separate Full Pill CTA "Buka Kasir (POS)"
-                            DashboardPosCtaButton(
-                                onClick = onNavigateToPos
-                            )
                         }
                     }
 
                     // ================= 2. BENTO GRID (KATALOG & RESTOCK OWNER-ONLY) =================
                     item(key = "bento_grid") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            CatalogBentoCard(
-                                totalVariants = summary.totalVariants,
-                                onClick = onNavigateToCatalog,
+                        StaggeredAnimatedBox(index = 1) {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(158.dp)
-                            )
-
-                            if (isOwner) {
-                                RestockBentoCard(
-                                    criticalStockCount = summary.criticalStockCount,
-                                    onClick = onNavigateToRestock,
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                CatalogBentoCard(
+                                    totalVariants = summary.totalVariants,
+                                    onClick = onNavigateToCatalog,
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(158.dp)
                                 )
+
+                                if (isOwner) {
+                                    RestockBentoCard(
+                                        criticalStockCount = summary.criticalStockCount,
+                                        onClick = onNavigateToRestock,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(158.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -274,54 +284,66 @@ fun DashboardScreen(
                     // ================= 3. BANNER AI INSIGHT (KHUSUS OWNER) =================
                     if (isOwner) {
                         item(key = "ai_banner") {
-                            val aiHighlight = uiState.aiHighlight
-                            AiInsightBannerCard(
-                                rawTitle = aiHighlight?.effectiveTitle,
-                                rawSummary = aiHighlight?.effectiveSummary,
-                                onClick = onNavigateToAiInsight,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp)
-                            )
+                            StaggeredAnimatedBox(index = 2) {
+                                val aiHighlight = uiState.aiHighlight
+                                AiInsightBannerCard(
+                                    rawTitle = aiHighlight?.effectiveTitle,
+                                    rawSummary = aiHighlight?.effectiveSummary,
+                                    onClick = onNavigateToAiInsight,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp)
+                                )
+                            }
                         }
 
-                        // ================= 4. AKSES KHUSUS OWNER (COMPACT HORIZONTAL) =================
+                        // ================= 4. AKSES KHUSUS OWNER (LIST TANPA KARTU) =================
                         item(key = "owner_access") {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    text = "Akses Khusus Owner",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary,
-                                    letterSpacing = 0.2.sp
-                                )
+                            StaggeredAnimatedBox(index = 3) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = "Akses Khusus Owner",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary,
+                                        letterSpacing = 0.2.sp,
+                                        modifier = Modifier.padding(bottom = 4.dp)
+                                    )
 
-                                OwnerCompactHorizontalCard(
-                                    title = "Arsip Laporan CSV",
-                                    subtitle = "Ekspor & pratinjau tabel penjualan",
-                                    icon = Icons.Rounded.Assessment,
-                                    accentColor = SageMint,
-                                    onClick = onNavigateToSalesReport
-                                )
+                                    OwnerMenuListItem(
+                                        title = "Arsip Laporan CSV",
+                                        subtitle = "Ekspor & pratinjau tabel penjualan",
+                                        icon = Icons.Rounded.Assessment,
+                                        accentColor = SageMint,
+                                        onClick = onNavigateToSalesReport
+                                    )
 
-                                OwnerCompactHorizontalCard(
-                                    title = "Manajemen Staf",
-                                    subtitle = "Kelola akun kasir & hak akses",
-                                    icon = Icons.Rounded.Group,
-                                    accentColor = SunsetPeach,
-                                    onClick = onNavigateToUsers
-                                )
+                                    HorizontalDivider(
+                                        color = Color(0x18FFFFFF),
+                                        thickness = 1.dp,
+                                        modifier = Modifier.padding(start = 58.dp)
+                                    )
+
+                                    OwnerMenuListItem(
+                                        title = "Manajemen Staf",
+                                        subtitle = "Kelola akun kasir & hak akses",
+                                        icon = Icons.Rounded.Group,
+                                        accentColor = SunsetPeach,
+                                        onClick = onNavigateToUsers
+                                    )
+                                }
                             }
                         }
                     }
 
                     // ================= 5. TRANSAKSI TERAKHIR =================
                     item(key = "recent_transactions") {
+                        StaggeredAnimatedBox(index = 4) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -388,6 +410,7 @@ fun DashboardScreen(
                             }
                         }
                     }
+                    }
                 }
             }
 
@@ -451,7 +474,9 @@ private fun PressableCircleIconButton(
 private fun HeroRevenueCard(
     todayRevenue: Double,
     todayTxCount: Int,
-    trendPercent: Double
+    trendPercent: Double,
+    weeklySales: List<DailySalesPoint>,
+    onStartFirstSale: () -> Unit
 ) {
     val animatedRevenue by animateFloatAsState(
         targetValue = todayRevenue.toFloat(),
@@ -459,7 +484,9 @@ private fun HeroRevenueCard(
         label = "revenueCountUp"
     )
 
-    val heroShape = RoundedCornerShape(22.dp)
+    val heroShape = RoundedCornerShape(24.dp)
+    val isZeroEmpty = todayRevenue <= 0.0 && (todayTxCount == 0 || trendPercent <= -99.9)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -467,20 +494,10 @@ private fun HeroRevenueCard(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0x28FFF4EA),
-                        Color(0x161E293B)
+                        Color(0xFF21354D),
+                        Color(0xFF15263C)
                     )
                 )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0x55FFE4D6),
-                        FrostedBorderBottom
-                    )
-                ),
-                shape = heroShape
             )
             .padding(20.dp)
     ) {
@@ -497,17 +514,15 @@ private fun HeroRevenueCard(
                     color = TextSecondary
                 )
 
-                val isZeroEmpty = todayRevenue <= 0.0 && (todayTxCount == 0 || trendPercent <= -99.9)
                 if (isZeroEmpty) {
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(SkyAzure.copy(alpha = 0.14f))
-                            .border(1.dp, SkyAzure.copy(alpha = 0.32f), CircleShape)
+                            .background(SkyAzure.copy(alpha = 0.16f))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "Belum ada transaksi",
+                            text = "Siap berjualan",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = SkyAzure
@@ -527,7 +542,6 @@ private fun HeroRevenueCard(
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(trendColor.copy(alpha = 0.16f))
-                            .border(1.dp, trendColor.copy(alpha = 0.40f), CircleShape)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Row(
@@ -561,14 +575,170 @@ private fun HeroRevenueCard(
                 letterSpacing = (-0.6).sp
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
+            if (isZeroEmpty) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bounceClick(pressScale = 0.97f, onClick = onStartFirstSale)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0x18FFFFFF))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(SunsetCoral.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PointOfSale,
+                                contentDescription = null,
+                                tint = SunsetPeach,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = "Mulai transaksi pertama",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = "Belum ada penjualan tercatat hari ini",
+                                fontSize = 11.sp,
+                                color = TextMuted
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = SunsetPeach,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            } else {
+                Text(
+                    text = "$todayTxCount transaksi selesai hari ini",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = TextSecondary.copy(alpha = 0.85f)
+                )
+            }
+
+            if (weeklySales.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                MiniWeeklySalesChart(points = weeklySales)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniWeeklySalesChart(
+    points: List<DailySalesPoint>,
+    modifier: Modifier = Modifier
+) {
+    val maxAmount = points.maxOfOrNull { it.amount }?.takeIf { it > 0.0 } ?: 1.0
+    val hasAnySales = points.any { it.amount > 0.0 }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "$todayTxCount transaksi selesai hari ini",
-                fontSize = 12.sp,
+                text = "Tren 7 Hari Terakhir",
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextSecondary.copy(alpha = 0.85f)
+                color = TextMuted
             )
+            if (hasAnySales) {
+                Text(
+                    text = CurrencyFormatter.formatRupiah(points.sumOf { it.amount }),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SunsetPeach
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            points.forEach { point ->
+                val targetFraction = if (hasAnySales) {
+                    (point.amount / maxAmount).toFloat().coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+                val animatedFraction by animateFloatAsState(
+                    targetValue = if (point.amount > 0.0) targetFraction.coerceAtLeast(0.14f) else 0.08f,
+                    animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+                    label = "miniBarHeight_${point.label}"
+                )
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Bottom
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(40.dp),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val barWidth = size.width * 0.56f
+                            val barLeft = (size.width - barWidth) / 2f
+                            val barHeight = (size.height * animatedFraction).coerceAtLeast(4.dp.toPx())
+                            val barTop = size.height - barHeight
+                            val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
+
+                            val barColor = when {
+                                point.isToday && point.amount > 0.0 -> Brush.verticalGradient(listOf(SunsetPeach, SunsetCoral))
+                                point.amount > 0.0 -> Brush.verticalGradient(listOf(SkyAzure.copy(alpha = 0.85f), SkyAzure.copy(alpha = 0.35f)))
+                                else -> Brush.verticalGradient(listOf(Color(0x26FFFFFF), Color(0x14FFFFFF)))
+                            }
+
+                            drawRoundRect(
+                                brush = barColor,
+                                topLeft = Offset(barLeft, barTop),
+                                size = Size(barWidth, barHeight),
+                                cornerRadius = radius
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(5.dp))
+
+                    Text(
+                        text = point.label,
+                        fontSize = 10.sp,
+                        fontWeight = if (point.isToday) FontWeight.Bold else FontWeight.Medium,
+                        color = if (point.isToday) TextPrimary else TextMuted
+                    )
+                }
+            }
         }
     }
 }
@@ -600,18 +770,13 @@ private fun CatalogBentoCard(
         modifier = modifier
             .bounceClick(pressScale = 0.96f, onClick = onClick)
             .clip(shape)
-            .background(FrostedGlassCard)
+            .background(Color(0xFF16283E))
             .background(
                 Brush.radialGradient(
-                    colors = listOf(SkyAzure.copy(alpha = 0.14f), Color.Transparent),
+                    colors = listOf(SkyAzure.copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(0f, 0f),
                     radius = 420f
                 )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(listOf(FrostedBorderTop, FrostedBorderBottom)),
-                shape = shape
             )
             .padding(18.dp)
     ) {
@@ -628,8 +793,7 @@ private fun CatalogBentoCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(SkyAzure.copy(alpha = 0.16f))
-                        .border(1.dp, SkyAzure.copy(alpha = 0.40f), RoundedCornerShape(14.dp)),
+                        .background(SkyAzure.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -703,18 +867,13 @@ private fun RestockBentoCard(
         modifier = modifier
             .bounceClick(pressScale = 0.96f, onClick = onClick)
             .clip(shape)
-            .background(FrostedGlassCard)
+            .background(Color(0xFF16283E))
             .background(
                 Brush.radialGradient(
                     colors = listOf(restockAccent.copy(alpha = glowAlpha), Color.Transparent),
                     center = Offset(0f, 0f),
                     radius = 420f
                 )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(listOf(FrostedBorderTop, FrostedBorderBottom)),
-                shape = shape
             )
             .padding(18.dp)
     ) {
@@ -724,7 +883,6 @@ private fun RestockBentoCard(
                     .size(44.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(restockAccent.copy(alpha = 0.16f))
-                    .border(1.dp, restockAccent.copy(alpha = 0.40f), RoundedCornerShape(14.dp))
                     .align(Alignment.TopStart),
                 contentAlignment = Alignment.Center
             ) {
@@ -837,20 +995,10 @@ private fun AiInsightBannerCard(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        SoftLavender.copy(alpha = 0.22f),
-                        DeepCobalt.copy(alpha = 0.30f)
+                        Color(0xFF28244A),
+                        Color(0xFF172642)
                     )
                 )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        SoftLavender.copy(alpha = 0.52f),
-                        SoftLavender.copy(alpha = 0.16f)
-                    )
-                ),
-                shape = shape
             )
             .padding(18.dp)
     ) {
@@ -862,8 +1010,7 @@ private fun AiInsightBannerCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(SoftLavender.copy(alpha = 0.22f))
-                    .border(1.dp, SoftLavender.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                    .background(SoftLavender.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -913,7 +1060,7 @@ private fun AiInsightBannerCard(
 }
 
 @Composable
-private fun OwnerCompactHorizontalCard(
+private fun OwnerMenuListItem(
     title: String,
     subtitle: String,
     icon: ImageVector,
@@ -921,83 +1068,61 @@ private fun OwnerCompactHorizontalCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(22.dp)
-
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(76.dp)
-            .bounceClick(pressScale = 0.96f, onClick = onClick)
-            .clip(shape)
-            .background(FrostedGlassCard)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(accentColor.copy(alpha = 0.14f), Color.Transparent),
-                    center = Offset(0f, 0f),
-                    radius = 380f
-                )
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(listOf(FrostedBorderTop, FrostedBorderBottom)),
-                shape = shape
-            )
-            .padding(horizontal = 18.dp),
-        contentAlignment = Alignment.CenterStart
+            .bounceClick(pressScale = 0.98f, onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .padding(vertical = 12.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(accentColor.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(accentColor.copy(alpha = 0.16f))
-                        .border(1.dp, accentColor.copy(alpha = 0.38f), RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title,
-                        tint = accentColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        fontSize = 12.sp,
-                        color = TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = accentColor,
+                    modifier = Modifier.size(22.dp)
+                )
             }
 
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = TextMuted,
-                modifier = Modifier.size(20.dp)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
+
+        Icon(
+            imageVector = Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = TextMuted,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 

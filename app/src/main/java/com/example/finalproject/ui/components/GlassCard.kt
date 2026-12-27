@@ -49,16 +49,23 @@ fun GlassCard(
     containerColor: Color = FrostedGlassCard,
     borderTopColor: Color = FrostedBorderTop,
     borderBottomColor: Color = FrostedBorderBottom,
+    showBorder: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier
             .clip(shape)
             .background(containerColor)
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(listOf(borderTopColor, borderBottomColor)),
-                shape = shape
+            .then(
+                if (showBorder) {
+                    Modifier.border(
+                        width = 1.dp,
+                        brush = Brush.verticalGradient(listOf(borderTopColor, borderBottomColor)),
+                        shape = shape
+                    )
+                } else {
+                    Modifier
+                }
             )
     ) {
         content()
@@ -156,21 +163,16 @@ fun UixiqbalFilterChip(
     modifier: Modifier = Modifier,
     accentColor: Color = SunsetCoral
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = CircleShape
     val bgStartColor by animateColorAsState(
-        targetValue = if (selected) accentColor.copy(alpha = 0.30f) else FrostedGlassFill,
+        targetValue = if (selected) accentColor.copy(alpha = 0.88f) else FrostedGlassFill,
         animationSpec = tween(200),
         label = "chipBgStart"
     )
     val bgEndColor by animateColorAsState(
-        targetValue = if (selected) SunsetPeach.copy(alpha = 0.22f) else FrostedGlassFill,
+        targetValue = if (selected) SunsetPeach.copy(alpha = 0.78f) else FrostedGlassFill,
         animationSpec = tween(200),
         label = "chipBgEnd"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) accentColor.copy(alpha = 0.80f) else FrostedBorderBottom,
-        animationSpec = tween(200),
-        label = "chipBorder"
     )
     val textColor by animateColorAsState(
         targetValue = if (selected) TextPrimary else TextSecondary,
@@ -183,11 +185,6 @@ fun UixiqbalFilterChip(
             .bounceClick(pressScale = 0.94f, onClick = onClick)
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(bgStartColor, bgEndColor)))
-            .border(
-                width = 1.dp,
-                color = borderColor,
-                shape = shape
-            )
             .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center
     ) {
