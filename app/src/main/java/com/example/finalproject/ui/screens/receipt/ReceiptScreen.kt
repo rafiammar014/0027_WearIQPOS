@@ -2,6 +2,7 @@ package com.example.finalproject.ui.screens.receipt
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -10,6 +11,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -220,36 +227,17 @@ fun ReceiptScreen(
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    // Status Badge Transaksi Berhasil
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .background(ReceiptEmerald.copy(alpha = 0.12f))
-                                            .border(
-                                                1.dp,
-                                                ReceiptEmerald.copy(alpha = 0.30f),
-                                                CircleShape
-                                            )
-                                            .padding(horizontal = 12.dp, vertical = 5.dp)
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.CheckCircle,
-                                                contentDescription = null,
-                                                tint = ReceiptEmerald,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                            Text(
-                                                text = "Transaksi Berhasil",
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = ReceiptEmerald
-                                            )
-                                        }
-                                    }
+                                    // Animasi Centang Transaksi Berhasil
+                                    AnimatedReceiptCheckmarkSeal()
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    Text(
+                                        text = "Transaksi Berhasil",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ReceiptEmerald
+                                    )
 
                                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -603,6 +591,80 @@ fun ReceiptScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun AnimatedReceiptCheckmarkSeal() {
+    val ringScale = remember { Animatable(0.4f) }
+    val checkProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        delay(180)
+        ringScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = 0.55f,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        )
+        checkProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 360)
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .scale(ringScale.value),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokePx = 3.5.dp.toPx()
+            drawCircle(
+                color = ReceiptEmerald.copy(alpha = 0.14f),
+                radius = size.minDimension / 2f
+            )
+            drawCircle(
+                color = ReceiptEmerald,
+                radius = size.minDimension / 2f - strokePx / 2f,
+                style = Stroke(width = strokePx)
+            )
+
+            val p = checkProgress.value
+            if (p > 0f) {
+                val w = size.width
+                val h = size.height
+                val p1x = w * 0.29f
+                val p1y = h * 0.52f
+                val p2x = w * 0.44f
+                val p2y = h * 0.67f
+                val p3x = w * 0.72f
+                val p3y = h * 0.36f
+
+                val path = Path().apply {
+                    moveTo(p1x, p1y)
+                    if (p <= 0.4f) {
+                        val t = p / 0.4f
+                        lineTo(p1x + (p2x - p1x) * t, p1y + (p2y - p1y) * t)
+                    } else {
+                        lineTo(p2x, p2y)
+                        val t = (p - 0.4f) / 0.6f
+                        lineTo(p2x + (p3x - p2x) * t, p2y + (p3y - p2y) * t)
+                    }
+                }
+                drawPath(
+                    path = path,
+                    color = ReceiptEmerald,
+                    style = Stroke(
+                        width = strokePx,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round
+                    )
+                )
+            }
+        }
     }
 }
 

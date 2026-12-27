@@ -1,11 +1,14 @@
 package com.example.finalproject.ui.screens.catalog
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,10 +32,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.finalproject.ui.components.ProductVisualPlaceholder
+import com.example.finalproject.ui.components.StaggeredAnimatedBox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Category
@@ -61,6 +67,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,7 +76,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -127,6 +133,12 @@ fun CatalogScreen(
 
     val formSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val categorySheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val gridState = rememberLazyGridState()
+    val isFabExpanded by remember {
+        derivedStateOf {
+            gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset < 60
+        }
+    }
 
     var productToDelete by remember { mutableStateOf<ProductVariant?>(null) }
 
@@ -257,19 +269,14 @@ fun CatalogScreen(
 
                             item(key = "filter_low_stock") {
                                 val isActive = uiState.isLowStockOnly
-                                val shape = RoundedCornerShape(16.dp)
+                                val shape = CircleShape
                                 val bgColor by animateColorAsState(
-                                    targetValue = if (isActive) AmberGold.copy(alpha = 0.28f) else FrostedGlassFill,
+                                    targetValue = if (isActive) AmberGold.copy(alpha = 0.90f) else FrostedGlassFill,
                                     animationSpec = tween(200),
                                     label = "lowStockBg"
                                 )
-                                val borderColor by animateColorAsState(
-                                    targetValue = if (isActive) AmberGold else AmberGold.copy(alpha = 0.40f),
-                                    animationSpec = tween(200),
-                                    label = "lowStockBorder"
-                                )
                                 val labelColor by animateColorAsState(
-                                    targetValue = if (isActive) TextPrimary else AmberGold,
+                                    targetValue = if (isActive) TwilightNavy else AmberGold,
                                     animationSpec = tween(180),
                                     label = "lowStockText"
                                 )
@@ -281,7 +288,6 @@ fun CatalogScreen(
                                         }
                                         .clip(shape)
                                         .background(bgColor)
-                                        .border(1.dp, borderColor, shape)
                                         .padding(horizontal = 14.dp, vertical = 9.dp)
                                 ) {
                                     Row(
@@ -291,7 +297,7 @@ fun CatalogScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.WarningAmber,
                                             contentDescription = null,
-                                            tint = AmberGold,
+                                            tint = labelColor,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
@@ -338,29 +344,32 @@ fun CatalogScreen(
 
                                 else -> {
                                     LazyVerticalGrid(
+                                        state = gridState,
                                         columns = GridCells.Fixed(2),
                                         contentPadding = PaddingValues(
                                             start = 20.dp,
                                             end = 20.dp,
                                             top = 2.dp,
-                                            bottom = 170.dp
+                                            bottom = 188.dp
                                         ),
                                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                                         verticalArrangement = Arrangement.spacedBy(14.dp),
                                         modifier = Modifier.fillMaxSize()
                                     ) {
-                                        items(uiState.products, key = { it.id }) { product ->
-                                            ProductGridCard(
-                                                product = product,
-                                                isOwner = isOwner,
-                                                onEdit = {
-                                                    viewModel.onIntent(CatalogIntent.OpenEditProduct(product))
-                                                },
-                                                onRestock = {
-                                                    viewModel.onIntent(CatalogIntent.OpenRestock(product))
-                                                },
-                                                onDelete = { productToDelete = product }
-                                            )
+                                        itemsIndexed(uiState.products, key = { _, it -> it.id }) { index, product ->
+                                            StaggeredAnimatedBox(index = index) {
+                                                ProductGridCard(
+                                                    product = product,
+                                                    isOwner = isOwner,
+                                                    onEdit = {
+                                                        viewModel.onIntent(CatalogIntent.OpenEditProduct(product))
+                                                    },
+                                                    onRestock = {
+                                                        viewModel.onIntent(CatalogIntent.OpenRestock(product))
+                                                    },
+                                                    onDelete = { productToDelete = product }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -399,9 +408,9 @@ fun CatalogScreen(
             }
         }
 
-        // ================= FLOATING ACTION BUTTON (OWNER ONLY) =================
+        // ================= FLOATING ACTION BUTTON (OWNER ONLY, MENYUSUT SAAT SCROLL) =================
         if (isOwner) {
-            val fabShape = RoundedCornerShape(50)
+            val fabShape = CircleShape
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -418,8 +427,10 @@ fun CatalogScreen(
                     )
                     .clip(fabShape)
                     .background(Brush.horizontalGradient(listOf(SunsetCoral, SunsetPeach)))
-                    .border(1.dp, Color.White.copy(alpha = 0.25f), fabShape)
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(
+                        horizontal = if (isFabExpanded) 20.dp else 15.dp,
+                        vertical = if (isFabExpanded) 14.dp else 15.dp
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -430,15 +441,24 @@ fun CatalogScreen(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = "Tambah Varian",
                         tint = TextPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Tambah Varian",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = TextPrimary
-                    )
+                    AnimatedVisibility(
+                        visible = isFabExpanded,
+                        enter = expandHorizontally(tween(220)) + fadeIn(tween(180)),
+                        exit = shrinkHorizontally(tween(200)) + fadeOut(tween(140))
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Tambah Varian",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = TextPrimary,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -449,7 +469,7 @@ fun CatalogScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = if (isOwner) 62.dp else 0.dp)
+                .padding(bottom = if (isOwner) 70.dp else 8.dp)
         )
     }
 
@@ -620,37 +640,10 @@ private fun ProductGridCard(
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        SkyAzure.copy(alpha = 0.14f),
-                                        Color.Transparent
-                                    ),
-                                    center = Offset(0f, 0f),
-                                    radius = 320f
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(52.dp)
-                                .clip(CircleShape)
-                                .background(FrostedGlassFill)
-                                .border(1.dp, FrostedBorderTop.copy(alpha = 0.25f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Checkroom,
-                                contentDescription = null,
-                                tint = TextSecondary.copy(alpha = 0.85f),
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-                    }
+                    ProductVisualPlaceholder(
+                        productName = product.name,
+                        colorName = product.color
+                    )
                 }
 
                 // Size Badge dalam frosted dark glass pill

@@ -267,7 +267,6 @@ class PosViewModel(private val repository: WearIqRepository) : ViewModel() {
                         completedTransaction = tx
                     )
                 }
-                _uiEvent.send(PosUiEvent.ShowSnackbar("Transaksi berhasil diproses!"))
                 _uiEvent.send(PosUiEvent.NavigateToReceipt(tx))
                 fetchProducts() // Refresh sisa stok
             }.onFailure { err ->

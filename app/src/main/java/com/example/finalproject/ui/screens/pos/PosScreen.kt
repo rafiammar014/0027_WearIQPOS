@@ -3,6 +3,7 @@ package com.example.finalproject.ui.screens.pos
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -33,15 +34,23 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import com.example.finalproject.ui.components.ProductVisualPlaceholder
+import com.example.finalproject.ui.components.StaggeredAnimatedBox
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +65,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,6 +134,26 @@ fun PosScreen(
 
     var lastValidItemCount by remember { mutableIntStateOf(1) }
     var lastValidTotalAmount by remember { mutableDoubleStateOf(0.0) }
+    val coroutineScope = rememberCoroutineScope()
+    var rootOffset by remember { mutableStateOf(Offset.Zero) }
+    var cartTargetCenter by remember { mutableStateOf(Offset(200f, 1600f)) }
+    val flyingOrbs = remember { mutableStateListOf<FlyingOrb>() }
+    var nextOrbId by remember { mutableIntStateOf(0) }
+
+    fun triggerFlyToCart(startInRoot: Offset) {
+        val id = nextOrbId++
+        val startLocal = startInRoot - rootOffset
+        val endLocal = cartTargetCenter - rootOffset
+        val orb = FlyingOrb(id = id, start = startLocal, end = endLocal)
+        flyingOrbs.add(orb)
+        coroutineScope.launch {
+            orb.progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
+            )
+            flyingOrbs.remove(orb)
+        }
+    }
 
     if (uiState.totalItemsCount > 0) {
         lastValidItemCount = uiState.totalItemsCount
@@ -136,7 +168,9 @@ fun PosScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 is PosUiEvent.ShowSnackbar -> {
-                    snackbarHostState.showSnackbar(event.message)
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(event.message)
+                    }
                 }
                 is PosUiEvent.NavigateToReceipt -> {
                     onNavigateToReceipt(event.transaction)
@@ -148,7 +182,10 @@ fun PosScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(TwilightNavy),
+            .background(TwilightNavy)
+            .onGloballyPositioned { coords ->
+                rootOffset = coords.positionInRoot()
+            },
         containerColor = TwilightNavy,
         snackbarHost = { WearIqSnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -254,16 +291,21 @@ fun PosScreen(
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(uiState.products, key = { it.id }) { product ->
+                            itemsIndexed(uiState.products, key = { _, it -> it.id }) { index, product ->
                                 val inCartQty = uiState.cart[product.id]?.quantity ?: 0
 
-                                PosProductCard(
-                                    product = product,
-                                    cartQty = inCartQty,
-                                    onAddToCart = { viewModel.onIntent(PosIntent.AddToCart(product)) },
-                                    onIncrement = { viewModel.onIntent(PosIntent.IncrementCart(product.id)) },
-                                    onDecrement = { viewModel.onIntent(PosIntent.DecrementCart(product.id)) }
-                                )
+                                StaggeredAnimatedBox(index = index) {
+                                    PosProductCard(
+                                        product = product,
+                                        cartQty = inCartQty,
+                                        onAddToCart = { startOffset ->
+                                            triggerFlyToCart(startOffset)
+                                            viewModel.onIntent(PosIntent.AddToCart(product))
+                                        },
+                                        onIncrement = { viewModel.onIntent(PosIntent.IncrementCart(product.id)) },
+                                        onDecrement = { viewModel.onIntent(PosIntent.DecrementCart(product.id)) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -293,6 +335,13 @@ fun PosScreen(
                 GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onGloballyPositioned { coords ->
+                            val pos = coords.positionInRoot()
+                            cartTargetCenter = Offset(
+                                x = pos.x + 56f,
+                                y = pos.y + coords.size.height / 2f
+                            )
+                        }
                         .shadow(
                             elevation = 18.dp,
                             shape = barShape,
@@ -303,8 +352,9 @@ fun PosScreen(
                             viewModel.onIntent(PosIntent.OpenCartSheet)
                         },
                     shape = barShape,
-                    containerColor = TwilightSurface.copy(alpha = 0.96f),
-                    borderTopColor = SunsetPeach.copy(alpha = 0.65f)
+                    containerColor = TwilightSurface.copy(alpha = 0.98f),
+                    borderTopColor = SunsetPeach.copy(alpha = 0.55f),
+                    showBorder = true
                 ) {
                     Row(
                         modifier = Modifier
@@ -381,6 +431,37 @@ fun PosScreen(
                     }
                 }
             }
+
+            // ================= 6. FLYING ORBS ("PRODUK TERBANG KE KERANJANG") =================
+            flyingOrbs.forEach { orb ->
+                val t = orb.progress.value
+                val x = orb.start.x + (orb.end.x - orb.start.x) * t
+                val arcLift = -140f * 4f * t * (1f - t)
+                val y = orb.start.y + (orb.end.y - orb.start.y) * t + arcLift
+                val scale = 1.1f - 0.5f * t
+                val alpha = if (t < 0.85f) 1f else (1f - t) / 0.15f
+
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            this.alpha = alpha
+                        }
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(Brush.radialGradient(listOf(SunsetPeach, SunsetCoral))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ShoppingCart,
+                        contentDescription = null,
+                        tint = TextPrimary,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
+            }
         }
     }
 
@@ -409,16 +490,24 @@ fun PosScreen(
     }
 }
 
+private data class FlyingOrb(
+    val id: Int,
+    val start: Offset,
+    val end: Offset,
+    val progress: Animatable<Float, *> = Animatable(0f)
+)
+
 @Composable
 private fun PosProductCard(
     product: ProductVariant,
     cartQty: Int,
-    onAddToCart: () -> Unit,
+    onAddToCart: (Offset) -> Unit,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit
 ) {
     val isOutOfStock = product.stock <= 0
     val isInCart = cartQty > 0
+    var addButtonCenter by remember { mutableStateOf(Offset.Zero) }
 
     val stockColor = when {
         isOutOfStock -> CoralRose
@@ -429,17 +518,17 @@ private fun PosProductCard(
     val stockLabel = if (isOutOfStock) "Habis" else "${product.stock} pcs"
 
     val cardContainerColor by animateColorAsState(
-        targetValue = if (isInCart) Color(0x26FF6B4A) else FrostedGlassCard,
+        targetValue = if (isInCart) Color(0x28FF6B4A) else FrostedGlassCard,
         animationSpec = tween(220),
         label = "posCardContainer"
     )
     val cardBorderTop by animateColorAsState(
-        targetValue = if (isInCart) SunsetCoral.copy(alpha = 0.85f) else FrostedBorderTop,
+        targetValue = if (isInCart) SunsetCoral.copy(alpha = 0.85f) else Color.Transparent,
         animationSpec = tween(220),
         label = "posCardBorderTop"
     )
     val cardBorderBottom by animateColorAsState(
-        targetValue = if (isInCart) SunsetPeach.copy(alpha = 0.35f) else FrostedBorderBottom,
+        targetValue = if (isInCart) SunsetPeach.copy(alpha = 0.35f) else Color.Transparent,
         animationSpec = tween(220),
         label = "posCardBorderBottom"
     )
@@ -451,7 +540,8 @@ private fun PosProductCard(
         shape = RoundedCornerShape(22.dp),
         containerColor = cardContainerColor,
         borderTopColor = cardBorderTop,
-        borderBottomColor = cardBorderBottom
+        borderBottomColor = cardBorderBottom,
+        showBorder = isInCart
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Box(
@@ -477,37 +567,10 @@ private fun PosProductCard(
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        SkyAzure.copy(alpha = 0.14f),
-                                        Color.Transparent
-                                    ),
-                                    center = Offset(0f, 0f),
-                                    radius = 320f
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(52.dp)
-                                .clip(CircleShape)
-                                .background(FrostedGlassFill)
-                                .border(1.dp, FrostedBorderTop.copy(alpha = 0.25f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Checkroom,
-                                contentDescription = null,
-                                tint = TextSecondary.copy(alpha = 0.85f),
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-                    }
+                    ProductVisualPlaceholder(
+                        productName = product.name,
+                        colorName = product.color
+                    )
                 }
 
                 Box(
@@ -631,18 +694,20 @@ private fun PosProductCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(36.dp)
+                            .onGloballyPositioned { coords ->
+                                val p = coords.positionInRoot()
+                                addButtonCenter = Offset(
+                                    x = p.x + coords.size.width / 2f,
+                                    y = p.y + coords.size.height / 2f
+                                )
+                            }
                             .bounceClick(
                                 enabled = !isOutOfStock,
                                 pressScale = 0.94f,
-                                onClick = onAddToCart
+                                onClick = { onAddToCart(addButtonCenter) }
                             )
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(addBrush)
-                            .border(
-                                1.dp,
-                                if (isOutOfStock) FrostedBorderBottom else SunsetCoral.copy(alpha = 0.65f),
-                                RoundedCornerShape(16.dp)
-                            ),
+                            .clip(CircleShape)
+                            .background(addBrush),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
