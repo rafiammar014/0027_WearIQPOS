@@ -22,6 +22,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -160,6 +162,38 @@ fun AuthScreen(
         }
     }
 
+    var isHeaderEntered by remember { mutableStateOf(false) }
+    var isFormEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(120)
+        isHeaderEntered = true
+        delay(120)
+        isFormEntered = true
+    }
+    val headerAlpha by animateFloatAsState(
+        targetValue = if (isHeaderEntered) 1f else 0f,
+        animationSpec = tween(420, easing = FastOutSlowInEasing),
+        label = "authHeaderAlpha"
+    )
+    val headerOffsetY by animateDpAsState(
+        targetValue = if (isHeaderEntered) 0.dp else 18.dp,
+        animationSpec = tween(420, easing = FastOutSlowInEasing),
+        label = "authHeaderOffsetY"
+    )
+    val formAlpha by animateFloatAsState(
+        targetValue = if (isFormEntered) 1f else 0f,
+        animationSpec = tween(460, easing = FastOutSlowInEasing),
+        label = "authFormAlpha"
+    )
+    val formOffsetY by animateDpAsState(
+        targetValue = if (isFormEntered) 0.dp else 26.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "authFormOffsetY"
+    )
+
     val isLoading = uiState.isLoading
     val headerHeight by animateDpAsState(
         targetValue = if (isLoginMode) 245.dp else 165.dp,
@@ -235,6 +269,10 @@ fun AuthScreen(
                                     .fillMaxWidth()
                                     .statusBarsPadding()
                                     .padding(horizontal = 20.dp)
+                                    .graphicsLayer {
+                                        alpha = headerAlpha
+                                        translationY = headerOffsetY.toPx()
+                                    }
                             ) {
                                 Spacer(modifier = Modifier.height(if (isLoginMode) 18.dp else 8.dp))
 
@@ -301,7 +339,11 @@ fun AuthScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
+                                .padding(horizontal = 20.dp)
+                                .graphicsLayer {
+                                    alpha = formAlpha
+                                    translationY = formOffsetY.toPx()
+                                },
                             verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
                             // Sliding Segmented Pill

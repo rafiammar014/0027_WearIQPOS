@@ -1,6 +1,8 @@
 package com.example.finalproject.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -8,6 +10,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -126,13 +132,35 @@ fun WearIqNavGraph(
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.fillMaxSize(),
-            enterTransition = { fadeIn(animationSpec = tween(200)) },
-            exitTransition = { fadeOut(animationSpec = tween(200)) },
-            popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-            popExitTransition = { fadeOut(animationSpec = tween(200)) }
+            modifier = Modifier
+                .fillMaxSize()
+                .background(TwilightNavy),
+            enterTransition = {
+                fadeIn(animationSpec = tween(240)) +
+                        scaleIn(initialScale = 0.97f, animationSpec = tween(240)) +
+                        slideInVertically(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            ),
+                            initialOffsetY = { it / 24 }
+                        )
+            },
+            exitTransition = { fadeOut(animationSpec = tween(140)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = { fadeOut(animationSpec = tween(140)) }
         ) {
-            composable(Screen.Auth.route) {
+            composable(
+                route = Screen.Auth.route,
+                enterTransition = {
+                    fadeIn(tween(380, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.96f, animationSpec = tween(380))
+                },
+                exitTransition = {
+                    fadeOut(tween(260, easing = FastOutSlowInEasing)) +
+                        scaleOut(targetScale = 1.03f, animationSpec = tween(260))
+                }
+            ) {
                 AuthScreen(
                     onLoginSuccess = {
                         navController.navigate(Screen.Dashboard.route) {
@@ -142,7 +170,29 @@ fun WearIqNavGraph(
                 )
             }
 
-            composable(Screen.Dashboard.route) {
+            composable(
+                route = Screen.Dashboard.route,
+                enterTransition = {
+                    if (initialState.destination.route == Screen.Auth.route) {
+                        fadeIn(tween(420, easing = FastOutSlowInEasing)) +
+                            scaleIn(initialScale = 0.94f, animationSpec = tween(420)) +
+                            slideInVertically(
+                                animationSpec = tween(420, easing = FastOutSlowInEasing),
+                                initialOffsetY = { it / 16 }
+                            )
+                    } else {
+                        fadeIn(tween(240)) +
+                            scaleIn(initialScale = 0.97f, animationSpec = tween(240)) +
+                            slideInVertically(
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                ),
+                                initialOffsetY = { it / 24 }
+                            )
+                    }
+                }
+            ) {
                 DashboardScreen(
                     onNavigateToCatalog = {
                         navController.navigate(Screen.Catalog.route) {
@@ -281,8 +331,21 @@ fun WearIqNavGraph(
             }
         }
 
-        // Floating Detached Glass Bottom Navigation Dock Persisten
-        if (isTopLevelRoute) {
+        // Floating Detached Glass Bottom Navigation Dock Persisten dengan Fade/Slide Entrance
+        AnimatedVisibility(
+            visible = isTopLevelRoute,
+            enter = fadeIn(tween(340, easing = FastOutSlowInEasing)) +
+                slideInVertically(
+                    animationSpec = tween(360, easing = FastOutSlowInEasing),
+                    initialOffsetY = { it / 2 }
+                ),
+            exit = fadeOut(tween(180)) +
+                slideOutVertically(
+                    animationSpec = tween(180),
+                    targetOffsetY = { it / 2 }
+                ),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             UixiqbalFloatingPillDock(
                 currentRoute = currentRoute,
                 isOwner = isOwner,
@@ -296,8 +359,7 @@ fun WearIqNavGraph(
                             restoreState = true
                         }
                     }
-                },
-                modifier = Modifier.align(Alignment.BottomCenter)
+                }
             )
         }
 
@@ -340,19 +402,19 @@ private fun UixiqbalFloatingPillDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 18.dp,
+                    elevation = 20.dp,
                     shape = dockShape,
-                    ambientColor = Color.Black.copy(alpha = 0.55f),
-                    spotColor = Color.Black.copy(alpha = 0.65f)
+                    ambientColor = Color.Black.copy(alpha = 0.65f),
+                    spotColor = Color.Black.copy(alpha = 0.72f)
                 )
                 .clip(dockShape)
-                .background(Color(0xEB0B1624))
+                .background(Color(0xF80A1522))
                 .border(
                     width = 1.dp,
                     brush = Brush.verticalGradient(
                         listOf(
-                            Color(0x28FFFFFF),
-                            Color(0x0AFFFFFF)
+                            Color(0x26FFFFFF),
+                            Color(0x00FFFFFF)
                         )
                     ),
                     shape = dockShape
