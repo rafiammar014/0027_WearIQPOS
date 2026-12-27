@@ -24,7 +24,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.example.finalproject.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -293,11 +296,10 @@ fun AuthScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(7.dp)
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Storefront,
+                                                Image(
+                                                    painter = painterResource(id = R.drawable.weariq_logo_mark),
                                                     contentDescription = null,
-                                                    tint = SunsetPeach,
-                                                    modifier = Modifier.size(15.dp)
+                                                    modifier = Modifier.size(18.dp)
                                                 )
                                                 Text(
                                                     text = "FASHION POS",

@@ -8,7 +8,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.example.finalproject.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -198,29 +201,49 @@ fun DashboardScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        val roleGreeting = if (isOwner) "Owner" else "Kasir"
-                                        Text(
-                                            text = "Selamat Bekerja, $roleGreeting",
-                                            fontSize = 13.sp,
-                                            color = TextSecondary,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                        Text(
-                                            text = "WearIQ Boutique",
-                                            fontSize = 24.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = TextPrimary,
-                                            letterSpacing = (-0.4).sp
-                                        )
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                        Text(
-                                            text = formattedToday,
-                                            fontSize = 12.sp,
-                                            color = TextSecondary.copy(alpha = 0.88f),
-                                            fontWeight = FontWeight.Medium
-                                        )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(46.dp)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(FrostedGlassFill)
+                                                .border(1.dp, FrostedBorderTop, RoundedCornerShape(14.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Image(
+                                                painter = painterResource(id = R.drawable.weariq_logo_mark),
+                                                contentDescription = "WearIQ Logo",
+                                                modifier = Modifier.size(38.dp)
+                                            )
+                                        }
+                                        Column {
+                                            val roleGreeting = if (isOwner) "Owner" else "Kasir"
+                                            Text(
+                                                text = "Selamat Bekerja, $roleGreeting",
+                                                fontSize = 12.sp,
+                                                color = TextSecondary,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = "WearIQ Boutique",
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextPrimary,
+                                                letterSpacing = (-0.4).sp
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = formattedToday,
+                                                fontSize = 11.sp,
+                                                color = TextSecondary.copy(alpha = 0.88f),
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
                                     }
 
                                     PressableCircleIconButton(

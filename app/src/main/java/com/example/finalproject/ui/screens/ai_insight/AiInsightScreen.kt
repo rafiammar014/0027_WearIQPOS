@@ -2,8 +2,11 @@ package com.example.finalproject.ui.screens.ai_insight
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.example.finalproject.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -181,15 +184,14 @@ fun AiInsightScreen(
                                     modifier = Modifier
                                         .size(42.dp)
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(SoftLavender.copy(alpha = 0.18f))
+                                        .background(FrostedGlassFill)
                                         .border(1.dp, SoftLavender.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = SoftLavender,
-                                        modifier = Modifier.size(21.dp)
+                                    Image(
+                                        painter = painterResource(id = R.drawable.weariq_logo_mark),
+                                        contentDescription = "WearIQ AI Logo",
+                                        modifier = Modifier.size(34.dp)
                                     )
                                 }
 

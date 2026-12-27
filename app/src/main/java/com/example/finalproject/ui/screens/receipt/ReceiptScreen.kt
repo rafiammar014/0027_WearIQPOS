@@ -17,7 +17,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.example.finalproject.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -240,6 +243,14 @@ fun ReceiptScreen(
                                     )
 
                                     Spacer(modifier = Modifier.height(12.dp))
+
+                                    Image(
+                                        painter = painterResource(id = R.drawable.weariq_logo_mark),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(42.dp)
+                                    )
+
+                                    Spacer(modifier = Modifier.height(6.dp))
 
                                     Text(
                                         text = "WEARIQ BOUTIQUE",

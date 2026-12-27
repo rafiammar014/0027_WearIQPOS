@@ -14,7 +14,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -172,16 +175,16 @@ private fun WearIqSplashOverlay() {
                 modifier = Modifier
                     .scale(logoScale.value)
                     .alpha(logoAlpha.value)
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.linearGradient(listOf(SunsetCoral, SunsetPeach))),
+                    .size(92.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Color(0xFF0F172A))
+                    .border(1.dp, SunsetCoral.copy(alpha = 0.4f), RoundedCornerShape(26.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Storefront,
-                    contentDescription = "WearIQ POS",
-                    tint = TextPrimary,
-                    modifier = Modifier.size(38.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.weariq_logo_mark),
+                    contentDescription = "WearIQ POS Logo",
+                    modifier = Modifier.size(76.dp)
                 )
             }
 
