@@ -4,6 +4,7 @@ import com.example.finalproject.data.model.*
 import com.example.finalproject.data.remote.ApiService
 import com.example.finalproject.utils.TokenManager
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import com.google.gson.JsonParser
 
 class WearIqRepository(
@@ -40,7 +41,9 @@ class WearIqRepository(
 
     suspend fun logout() {
         try {
-            apiService.logout()
+            val refreshToken = tokenManager.refreshTokenFlow.firstOrNull()
+            val body = refreshToken?.takeIf { it.isNotBlank() }?.let { mapOf("refresh_token" to it) }
+            apiService.logout(body)
         } catch (_: Exception) {
             // Tetap bersihkan sesi lokal walau jaringan offline / server tidak terjangkau
         } finally {

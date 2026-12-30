@@ -47,7 +47,7 @@ interface ApiService {
     suspend fun refreshToken(@Body request: RefreshTokenRequest): Response<ApiEnvelope<RefreshTokenResponse>>
 
     @POST("auth/logout")
-    suspend fun logout(): Response<ApiEnvelope<Any?>>
+    suspend fun logout(@Body body: Map<String, String>? = null): Response<ApiEnvelope<Any?>>
 
     // ==================== USERS ====================
     @GET("users")
